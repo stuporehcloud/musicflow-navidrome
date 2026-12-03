@@ -1,0 +1,764 @@
+import { Theme, UiTrack, UiAlbum } from "theme.slint";
+
+export component MatIcon inherits Text {
+    in property <string> icon;
+    in property <length> icon-size: 20px;
+    in property <color> icon-color: Theme.on-surface-variant;
+
+    text: root.icon;
+    font-family: Theme.font-icon;
+    font-size: root.icon-size;
+    color: root.icon-color;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+}
+
+export component GlassPanel inherits Rectangle {
+    in property <length> radius: 20px;
+    background: Theme.glass-panel-bg;
+    border-radius: root.radius;
+    border-width: 1px;
+    border-color: Theme.glass-stroke;
+    drop-shadow-blur: 28px;
+    drop-shadow-offset-y: 8px;
+    drop-shadow-color: #00000070;
+}
+
+export component PrimaryPillButton inherits Rectangle {
+    in property <string> label;
+    in property <string> leading-icon: "";
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: 40px;
+    min-width: 110px;
+    border-radius: 20px;
+    background: root.enabled ? Theme.primary-gradient : Theme.surface-high;
+    opacity: touch.pressed ? 0.90 : (touch.has-hover && root.enabled ? 1.0 : 0.96);
+    drop-shadow-blur: root.enabled ? (touch.has-hover ? 22px : 14px) : 0px;
+    drop-shadow-color: root.enabled ? Theme.neon-glow : #00000000;
+
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        spacing: 8px;
+        alignment: center;
+
+        if root.leading-icon != "" : MatIcon {
+            icon: root.leading-icon;
+            icon-size: 18px;
+            icon-color: Theme.on-primary-container;
+        }
+        Text {
+            text: root.label;
+            font-family: Theme.font-body;
+            font-size: 13px;
+            font-weight: 600;
+            color: root.enabled ? Theme.on-primary-container : Theme.outline;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component SecondaryGlassButton inherits Rectangle {
+    in property <string> label;
+    in property <string> leading-icon: "";
+    in property <color> accent-color: Theme.on-surface;
+    callback clicked();
+
+    height: 38px;
+    border-radius: 19px;
+    background: touch.has-hover ? Theme.surface-highest : Theme.surface-high;
+    border-width: 1px;
+    border-color: touch.has-hover ? #ffffff33 : Theme.glass-stroke;
+
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 6px;
+        alignment: center;
+
+        if root.leading-icon != "" : MatIcon {
+            icon: root.leading-icon;
+            icon-size: 17px;
+            icon-color: root.accent-color;
+        }
+        Text {
+            text: root.label;
+            font-family: Theme.font-body;
+            font-size: 13px;
+            font-weight: 600;
+            color: root.accent-color;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component IconCircleButton inherits Rectangle {
+    in property <string> icon;
+    in property <length> size: 36px;
+    in property <length> icon-size: 19px;
+    in property <bool> active: false;
+    in property <bool> primary-fill: false;
+    in property <color> custom-icon-color: #00000000;
+    callback clicked();
+
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    background: root.primary-fill ? Theme.primary-gradient :
+                (touch.has-hover ? Theme.surface-highest :
+                (root.active ? #9d4edd33 : #ffffff0c));
+    border-width: root.primary-fill ? 0px : 1px;
+    border-color: root.active ? Theme.primary-container : Theme.glass-stroke;
+    drop-shadow-blur: root.primary-fill ? 18px : 0px;
+    drop-shadow-color: root.primary-fill ? Theme.neon-glow : #00000000;
+
+    MatIcon {
+        icon: root.icon;
+        icon-size: root.icon-size;
+        icon-color: root.custom-icon-color != #00000000 ? root.custom-icon-color :
+                    (root.primary-fill ? Theme.on-primary-container :
+                    (root.active || touch.has-hover ? Theme.primary : Theme.on-surface-variant));
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component FilterChip inherits Rectangle {
+    in property <string> label;
+    in property <string> icon: "";
+    in property <bool> selected: false;
+    callback clicked();
+
+    height: 34px;
+    border-radius: 17px;
+    background: root.selected ? Theme.primary-gradient :
+                (touch.has-hover ? Theme.surface-highest : Theme.surface-high);
+    border-width: root.selected ? 0px : 1px;
+    border-color: Theme.glass-stroke;
+    drop-shadow-blur: root.selected ? 14px : 0px;
+    drop-shadow-color: root.selected ? Theme.neon-glow : #00000000;
+
+    HorizontalLayout {
+        padding-left: 15px;
+        padding-right: 15px;
+        spacing: 6px;
+        alignment: center;
+
+        if root.icon != "" : MatIcon {
+            icon: root.icon;
+            icon-size: 15px;
+            icon-color: root.selected ? Theme.on-primary-container : Theme.on-surface-variant;
+        }
+        Text {
+            text: root.label;
+            font-family: Theme.font-body;
+            font-size: 12.5px;
+            font-weight: root.selected ? 700 : 600;
+            color: root.selected ? Theme.on-primary-container :
+                   (touch.has-hover ? Theme.on-surface : Theme.on-surface-variant);
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component QualityBadge inherits Rectangle {
+    in property <string> text-label: "FLAC";
+    height: 18px;
+    border-radius: 4px;
+    background: #00847138;
+    border-width: 1px;
+    border-color: #00dfc144;
+
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 6px;
+        alignment: center;
+        Text {
+            text: root.text-label;
+            font-family: Theme.font-body;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: Theme.tertiary;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component CyberSwitch inherits Rectangle {
+    in-out property <bool> checked: false;
+    callback toggled(bool);
+
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    background: root.checked ? Theme.primary-container : Theme.surface-highest;
+    border-width: 1px;
+    border-color: root.checked ? Theme.primary : Theme.glass-stroke;
+    animate background { duration: 150ms; }
+
+    Rectangle {
+        x: root.checked ? 22px : 2px;
+        y: 2px;
+        width: 20px;
+        height: 20px;
+        border-radius: 10px;
+        background: #ffffff;
+        animate x { duration: 150ms; easing: ease-in-out; }
+    }
+
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}
+
+export component CyberInput inherits Rectangle {
+    in property <string> placeholder: "";
+    in property <string> leading-icon: "";
+    in property <bool> is-password: false;
+    in-out property <string> text: "";
+    callback edited(string);
+    callback accepted(string);
+
+    height: 42px;
+    border-radius: 14px;
+    background: input.has-focus ? Theme.surface-high : Theme.surface-low;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.primary-container : Theme.glass-stroke;
+    drop-shadow-blur: input.has-focus ? 14px : 0px;
+    drop-shadow-color: input.has-focus ? #9d4edd44 : #00000000;
+
+    public function focus-input() {
+        input.focus();
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 10px;
+        spacing: 8px;
+        alignment: stretch;
+
+        if root.leading-icon != "" : MatIcon {
+            icon: root.leading-icon;
+            icon-size: 19px;
+            icon-color: input.has-focus ? Theme.primary : Theme.outline;
+            width: 22px;
+        }
+
+        input := TextInput {
+            text <=> root.text;
+            font-family: Theme.font-body;
+            font-size: 13.5px;
+            color: Theme.on-surface;
+            input-type: root.is-password ? InputType.password : InputType.text;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            edited => { root.edited(self.text); }
+            accepted => { root.accepted(self.text); }
+        }
+
+        if root.text != "" && !root.is-password : TouchArea {
+            width: 24px;
+            mouse-cursor: pointer;
+            clicked => {
+                root.text = "";
+                root.edited("");
+            }
+            MatIcon {
+                icon: "close";
+                icon-size: 16px;
+                icon-color: Theme.outline;
+            }
+        }
+    }
+
+    if root.text == "" : Text {
+        x: root.leading-icon != "" ? 42px : 14px;
+        y: 0px;
+        height: parent.height;
+        text: root.placeholder;
+        font-family: Theme.font-body;
+        font-size: 13.5px;
+        color: Theme.outline;
+        vertical-alignment: center;
+    }
+}
+
+export component HorizontalBarSlider inherits Rectangle {
+    in-out property <float> value: 0.0; // 0.0 .. 1.0
+    in property <bool> accent-cyan: false;
+    callback changed(float);
+
+    height: 18px;
+    background: transparent;
+
+    Rectangle {
+        y: (parent.height - 6px) / 2;
+        width: parent.width;
+        height: 6px;
+        border-radius: 3px;
+        background: Theme.surface-highest;
+
+        Rectangle {
+            x: 0px;
+            y: 0px;
+            width: parent.width * clamp(root.value, 0.0, 1.0);
+            height: parent.height;
+            border-radius: 3px;
+            background: root.accent-cyan ? Theme.cache-gradient : Theme.scrubber-gradient;
+        }
+    }
+
+    // Thumb visible on hover/drag
+    if touch.has-hover || touch.pressed : Rectangle {
+        x: clamp(parent.width * clamp(root.value, 0.0, 1.0) - 6px, 0px, parent.width - 12px);
+        y: (parent.height - 12px) / 2;
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
+        background: #ffffff;
+        drop-shadow-blur: 8px;
+        drop-shadow-color: Theme.primary-container;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(ev) => {
+            if (ev.button == PointerEventButton.left && ev.kind == PointerEventKind.down) {
+                if (root.width > 0px) {
+                    root.value = clamp(self.mouse-x / root.width, 0.0, 1.0);
+                    root.changed(root.value);
+                }
+            }
+        }
+        moved => {
+            if (self.pressed && root.width > 0px) {
+                root.value = clamp(self.mouse-x / root.width, 0.0, 1.0);
+                root.changed(root.value);
+            }
+        }
+    }
+}
+
+/// Vertical Graphic Equalizer Slider (-12 dB .. +12 dB)
+export component VerticalEqSlider inherits Rectangle {
+    in property <string> freq-label: "1k";
+    in-out property <float> gain-db: 0.0; // -12.0 .. +12.0
+    in property <bool> enabled: true;
+    in property <bool> compact: false;
+    callback changed(float);
+
+    property <float> norm: clamp((root.gain-db + 12.0) / 24.0, 0.0, 1.0);
+
+    width: root.compact ? 24px : 48px;
+    background: transparent;
+
+    VerticalLayout {
+        spacing: 6px;
+        alignment: stretch;
+
+        Text {
+            text: (root.gain-db >= 0.0 ? "+" : "") + Math.round(root.gain-db * 10.0) / 10.0;
+            font-family: Theme.font-body;
+            font-size: root.compact ? 8.5px : 10.5px;
+            font-weight: 600;
+            color: root.enabled ? (Math.abs(root.gain-db) > 0.1 ? Theme.tertiary : Theme.outline) : Theme.outline-variant;
+            horizontal-alignment: center;
+            height: 14px;
+        }
+
+        track-area := Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+
+            // Center 0 dB tick line
+            Rectangle {
+                x: (parent.width - (root.compact ? 12px : 18px)) / 2;
+                y: parent.height / 2;
+                width: root.compact ? 12px : 18px;
+                height: 1px;
+                background: Theme.outline-variant;
+            }
+
+            // Track groove
+            groove := Rectangle {
+                x: (parent.width - 6px) / 2;
+                y: 6px;
+                width: 6px;
+                height: parent.height - 12px;
+                border-radius: 3px;
+                background: Theme.surface-highest;
+
+                // Active bipolar bar from 0 dB center
+                Rectangle {
+                    x: 0px;
+                    y: root.norm >= 0.5 ? parent.height * (1.0 - root.norm) : parent.height * 0.5;
+                    width: parent.width;
+                    height: Math.abs(root.norm - 0.5) * parent.height;
+                    border-radius: 3px;
+                    background: root.enabled ? Theme.primary-gradient : Theme.outline-variant;
+                }
+            }
+
+            // Knob
+            Rectangle {
+                x: (parent.width - (root.compact ? 14px : 18px)) / 2;
+                y: 6px + (parent.height - 12px) * (1.0 - root.norm) - (root.compact ? 7px : 9px);
+                width: root.compact ? 14px : 18px;
+                height: root.compact ? 14px : 18px;
+                border-radius: root.compact ? 7px : 9px;
+                background: root.enabled ? Theme.primary : Theme.outline;
+                border-width: 2px;
+                border-color: Theme.surface;
+                drop-shadow-blur: root.enabled ? 8px : 0px;
+                drop-shadow-color: Theme.neon-glow;
+            }
+
+            sl-touch := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: root.enabled ? pointer : default;
+                pointer-event(ev) => {
+                    if (ev.button == PointerEventButton.left && ev.kind == PointerEventKind.down) {
+                        if (parent.height > 12px) {
+                            let r = 1.0 - clamp((self.mouse-y - 6px) / (parent.height - 12px), 0.0, 1.0);
+                            root.gain-db = Math.round((r * 24.0 - 12.0) * 2.0) / 2.0;
+                            root.changed(root.gain-db);
+                        }
+                    }
+                    if (ev.button == PointerEventButton.right && ev.kind == PointerEventKind.down) {
+                        root.gain-db = 0.0;
+                        root.changed(0.0);
+                    }
+                }
+                moved => {
+                    if (self.pressed && parent.height > 12px) {
+                        let r = 1.0 - clamp((self.mouse-y - 6px) / (parent.height - 12px), 0.0, 1.0);
+                        root.gain-db = Math.round((r * 24.0 - 12.0) * 2.0) / 2.0;
+                        root.changed(root.gain-db);
+                    }
+                }
+            }
+        }
+
+        Text {
+            text: root.freq-label;
+            font-family: Theme.font-body;
+            font-size: root.compact ? 9px : 11px;
+            font-weight: 700;
+            color: Theme.on-surface-variant;
+            horizontal-alignment: center;
+            height: 16px;
+        }
+    }
+}
+
+/// Standard Track Table Row matching `musicflow_tutti_i_brani` & `musicflow_brani_preferiti`
+export component TrackTableRow inherits Rectangle {
+    in property <int> row-index: 1;
+    in property <UiTrack> track;
+    in property <bool> is-current: false;
+    in property <bool> is-playing: false;
+    callback play-clicked();
+    callback toggle-star();
+    callback download-clicked();
+    callback add-to-queue();
+
+    height: 56px;
+    border-radius: 12px;
+    background: root.is-current ? #2a292eb8 : (row-touch.has-hover ? #ffffff0a : transparent);
+    border-width: root.is-current ? 1px : 0px;
+    border-color: #9d4edd44;
+
+    row-touch := TouchArea {
+        mouse-cursor: pointer;
+        double-clicked => { root.play-clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 12px;
+        alignment: stretch;
+
+        // 1. Index / Play / Equalizer Indicator (36px)
+        Rectangle {
+            width: 32px;
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.play-clicked(); }
+                if root.is-current : MatIcon {
+                    icon: root.is-playing ? "graphic_eq" : "pause";
+                    icon-size: 20px;
+                    icon-color: Theme.tertiary;
+                }
+                if !root.is-current && row-touch.has-hover : MatIcon {
+                    icon: "play_arrow";
+                    icon-size: 20px;
+                    icon-color: Theme.primary;
+                }
+                if !root.is-current && !row-touch.has-hover : Text {
+                    text: root.row-index;
+                    font-family: Theme.font-body;
+                    font-size: 11px;
+                    font-weight: 700;
+                    color: Theme.outline;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        // 2. Artwork + Title & Artist
+        HorizontalLayout {
+            horizontal-stretch: 2;
+            spacing: 12px;
+
+            Rectangle {
+                y: (parent.height - 40px) / 2;
+                width: 40px;
+                height: 40px;
+                border-radius: 8px;
+                background: Theme.surface-highest;
+                clip: true;
+
+                if root.track.has-cover : Image {
+                    width: 40px;
+                    height: 40px;
+                    image-fit: cover;
+                    source: root.track.cover-image;
+                }
+                if !root.track.has-cover : MatIcon {
+                    icon: "album";
+                    icon-size: 20px;
+                    icon-color: Theme.primary;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                horizontal-stretch: 1;
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    Text {
+                        text: root.track.title;
+                        font-family: Theme.font-display;
+                        font-size: 14px;
+                        font-weight: root.is-current ? 700 : 600;
+                        color: root.is-current ? Theme.primary : Theme.on-surface;
+                        overflow: elide;
+                    }
+                    if root.track.is-local : MatIcon {
+                        icon: "offline_pin";
+                        icon-size: 15px;
+                        icon-color: Theme.tertiary;
+                        width: 16px;
+                    }
+                }
+                Text {
+                    text: root.track.artist;
+                    font-family: Theme.font-body;
+                    font-size: 12px;
+                    color: root.is-current ? Theme.secondary : Theme.on-surface-variant;
+                    overflow: elide;
+                }
+            }
+        }
+
+        // 3. Album Column
+        Text {
+            horizontal-stretch: 1;
+            text: root.track.album;
+            font-family: Theme.font-body;
+            font-size: 12.5px;
+            color: Theme.on-surface-variant;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        // 4. Audio Quality Badge
+        VerticalLayout {
+            width: 72px;
+            alignment: center;
+            QualityBadge {
+                text-label: root.track.badge;
+            }
+        }
+
+        // 5. Starred Heart
+        IconCircleButton {
+            y: (parent.height - 32px) / 2;
+            size: 32px;
+            icon-size: 18px;
+            icon: root.track.starred ? "favorite" : "favorite_border";
+            custom-icon-color: root.track.starred ? Theme.primary : Theme.outline;
+            clicked => { root.toggle-star(); }
+        }
+
+        // 6. Duration
+        Text {
+            width: 48px;
+            text: root.track.duration-str;
+            font-family: Theme.font-body;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: root.is-current ? Theme.primary : Theme.on-surface-variant;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+        }
+
+        // 7. Quick Queue & Download Actions
+        HorizontalLayout {
+            spacing: 4px;
+            alignment: center;
+            IconCircleButton {
+                y: (parent.height - 30px) / 2;
+                size: 30px;
+                icon-size: 16px;
+                icon: "playlist_add";
+                clicked => { root.add-to-queue(); }
+            }
+            IconCircleButton {
+                y: (parent.height - 30px) / 2;
+                size: 30px;
+                icon-size: 16px;
+                icon: root.track.is-local ? "download_done" : "download";
+                custom-icon-color: root.track.is-local ? Theme.tertiary : Theme.on-surface-variant;
+                clicked => { root.download-clicked(); }
+            }
+        }
+    }
+}
+
+/// Elevated Media Card for Albums (`DESIGN.md` Media Cards)
+export component AlbumMediaCard inherits Rectangle {
+    in property <UiAlbum> album;
+    callback open-album();
+    callback play-album();
+
+    width: 176px;
+    height: 232px;
+    border-radius: 20px;
+    background: card-touch.has-hover ? Theme.surface-high : Theme.glass-card-bg;
+    border-width: 1px;
+    border-color: card-touch.has-hover ? Theme.glass-stroke-strong : Theme.glass-stroke;
+
+    card-touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.open-album(); }
+    }
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 10px;
+
+        Rectangle {
+            width: 152px;
+            height: 152px;
+            border-radius: 14px;
+            background: @linear-gradient(135deg, #2a292e 0%, #1b1b1f 100%);
+            clip: true;
+
+            if root.album.has-cover : Image {
+                width: 152px;
+                height: 152px;
+                image-fit: cover;
+                source: root.album.cover-image;
+            }
+            if !root.album.has-cover : MatIcon {
+                icon: "album";
+                icon-size: 46px;
+                icon-color: Theme.primary;
+            }
+
+            // Quality badge top-left
+            Rectangle {
+                x: 8px;
+                y: 8px;
+                width: 58px;
+                height: 18px;
+                border-radius: 4px;
+                background: #0e0e12cc;
+                Text {
+                    text: root.album.badge;
+                    font-family: Theme.font-body;
+                    font-size: 9px;
+                    font-weight: 700;
+                    color: Theme.tertiary;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            // Floating Quick-Play Neon Button bottom-right
+            Rectangle {
+                x: parent.width - 46px;
+                y: parent.height - 46px;
+                width: 38px;
+                height: 38px;
+                border-radius: 19px;
+                background: Theme.primary-gradient;
+                opacity: card-touch.has-hover || play-touch.has-hover ? 1.0 : 0.85;
+                drop-shadow-blur: 14px;
+                drop-shadow-color: Theme.neon-glow;
+
+                MatIcon {
+                    icon: "play_arrow";
+                    icon-size: 21px;
+                    icon-color: Theme.on-primary-container;
+                }
+
+                play-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.play-album(); }
+                }
+            }
+        }
+
+        VerticalLayout {
+            spacing: 2px;
+            Text {
+                text: root.album.name;
+                font-family: Theme.font-display;
+                font-size: 13.5px;
+                font-weight: 700;
+                color: card-touch.has-hover ? Theme.primary : Theme.on-surface;
+                overflow: elide;
+            }
+            Text {
+                text: root.album.artist;
+                font-family: Theme.font-body;
+                font-size: 11.5px;
+                color: Theme.on-surface-variant;
+                overflow: elide;
+            }
+        }
+    }
+}

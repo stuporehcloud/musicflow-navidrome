@@ -1,0 +1,511 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"error":"#ffb4ab","surface-bright":"#39393d","error-container":"#93000a","primary-fixed-dim":"#e0b6ff","on-primary":"#4c007d","primary":"#e0b6ff","primary-container":"#9d4edd","on-secondary-container":"#d0a6ff","inverse-on-surface":"#303034","on-tertiary":"#00382f","on-tertiary-fixed-variant":"#005144","on-surface-variant":"#d0c2d5","secondary-fixed":"#efdbff","on-primary-container":"#fffdff","outline":"#998d9e","tertiary-fixed-dim":"#00dfc1","surface-container-lowest":"#0e0e12","secondary":"#dbb8ff","surface-container-high":"#2a292e","surface-container-low":"#1b1b1f","on-surface":"#e4e1e7","surface":"#131317","on-background":"#e4e1e7","surface-container-highest":"#353439","tertiary-fixed":"#26fedc","surface-container":"#1f1f24","surface-variant":"#353439","background":"#131317","outline-variant":"#4d4353","on-error-container":"#ffdad6","on-primary-fixed":"#2e004e","on-tertiary-fixed":"#00201a","tertiary-container":"#008471","on-primary-fixed-variant":"#6a0baa","inverse-surface":"#e4e1e7","inverse-primary":"#8433c4","on-secondary-fixed-variant":"#6600b7","secondary-fixed-dim":"#dbb8ff","on-secondary":"#470083","tertiary":"#00dfc1","on-secondary-fixed":"#2b0052","on-tertiary-container":"#f7fffb","primary-fixed":"#f2daff","on-error":"#690005","surface-tint":"#e0b6ff","secondary-container":"#6807ba","surface-dim":"#131317"},borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},spacing:{"space-md":"1rem","space-xs":"0.25rem","gutter-mobile":"0.75rem","space-xl":"2.5rem","space-lg":"1.5rem","margin":"2rem","gutter":"1.5rem","margin-mobile":"1rem","space-sm":"0.5rem"},fontFamily:{"label-md":["Inter"],"display-hero-mobile":["Plus Jakarta Sans"],"body-lg":["Inter"],"headline-lg":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-md":["Inter"],"headline-md":["Plus Jakarta Sans"],"badge-mono":["Inter"],"label-sm":["Inter"],"display-hero":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"body-sm":["Inter"]},fontSize:{"label-md":["13px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"600"}],"display-hero-mobile":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"800"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-sm":["18px",{"lineHeight":"24px","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"badge-mono":["10px",{"lineHeight":"12px","letterSpacing":"0.08em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"600"}],"display-hero":["56px",{"lineHeight":"64px","letterSpacing":"-0.03em","fontWeight":"800"}],"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}]}}}};</script></head><body class="bg-surface-container-lowest font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen relative overflow-x-hidden"><div class="fixed inset-0 pointer-events-none z-0"><div class="absolute -top-40 left-1/4 w-[700px] h-[550px] bg-primary-container/10 rounded-full blur-[140px]"></div><div class="absolute top-1/3 -right-20 w-[500px] h-[450px] bg-secondary-container/10 rounded-full blur-[120px]"></div></div><aside class="fixed left-3 top-3 bottom-24 w-80 z-40 flex flex-col gap-3"><div class="bg-surface-container-low/70 backdrop-blur-2xl rounded-2xl p-space-md shadow-[0_12px_32px_rgba(0,0,0,0.4)] flex flex-col gap-space-sm"><div class="flex items-center gap-space-sm px-space-xs py-1"><div class="w-7 h-7 rounded-full bg-primary-container/30 flex items-center justify-center shadow-[0_0_12px_rgba(157,78,221,0.5)]"><span class="material-symbols-outlined text-primary text-[18px]">graphic_eq</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">MusicFlow</span><span class="font-badge-mono text-badge-mono text-primary font-bold uppercase tracking-wider mt-0.5">SPATIAL STUDIO v2.6</span></div></div><nav class="flex flex-col gap-1 mt-1" data-active-classes="bg-primary-container text-on-primary-container font-label-md rounded-xl shadow-[0_0_16px_rgba(157,78,221,0.35)]"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="home" href="#"><span class="material-symbols-outlined text-[20px]">home</span><span>Home</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="cerca" href="#"><span class="material-symbols-outlined text-[20px]">search</span><span>Cerca</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="cronologia" href="#"><span class="material-symbols-outlined text-[20px]">history</span><span>Cronologia</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="desiderati" href="#"><span class="material-symbols-outlined text-[20px]">bookmark</span><span>Desiderati</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="importa" href="#"><span class="material-symbols-outlined text-[20px]">upload_file</span><span>Importa</span></a></nav></div><div class="flex-1 bg-surface-container-low/70 backdrop-blur-2xl rounded-2xl p-space-md shadow-[0_12px_32px_rgba(0,0,0,0.4)] flex flex-col min-h-0"><div class="flex items-center justify-between px-space-xs mb-space-sm"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[20px]">library_music</span><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">La tua libreria</span></div><button class="w-8 h-8 rounded-full bg-surface-container-high/80 hover:bg-primary-container text-on-surface-variant hover:text-on-primary-container flex items-center justify-center transition-all"><span class="material-symbols-outlined text-[18px]">add</span></button></div><div class="flex items-center gap-1.5 overflow-x-auto pb-space-xs mb-space-sm"><button class="px-3 py-1 rounded-full font-label-sm text-label-sm bg-primary-container text-on-primary-container shadow-[0_0_12px_rgba(157,78,221,0.4)] whitespace-nowrap">Tutte</button><button class="px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-high/50 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high whitespace-nowrap transition-colors">Playlist</button><button class="px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-high/50 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high whitespace-nowrap transition-colors">Artisti</button><button class="px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-high/50 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high whitespace-nowrap transition-colors">Album</button></div><div class="relative mb-space-sm"><span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-[18px]">search</span><input class="w-full bg-surface-container-highest/40 text-on-surface placeholder:text-on-surface-variant/70 font-body-sm text-body-sm pl-9 pr-3 py-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary/60 transition-all" placeholder="Cerca nella libreria..." type="text"></div><div class="flex-1 overflow-y-auto flex flex-col gap-1 pr-1"><a class="flex items-center gap-space-sm p-2 rounded-xl hover:bg-surface-container-high/50 group transition-colors" data-path="brani-preferiti" href="#"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-container to-secondary-container flex items-center justify-center flex-shrink-0 shadow-[0_0_12px_rgba(157,78,221,0.3)]"><span class="material-symbols-outlined text-on-primary text-[20px]">favorite</span></div><div class="flex flex-col min-w-0 flex-1"><span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">Brani preferiti</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Playlist • 284 brani</span></div></a><a class="flex items-center gap-space-sm p-2 rounded-xl hover:bg-surface-container-high/50 group transition-colors" data-path="artist-6ynthmane" href="#"><div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0 text-secondary font-headline-sm text-headline-sm">6</div><div class="flex flex-col min-w-0 flex-1"><span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">6YNTHMANE</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Artista • Elettronica</span></div></a><a class="flex items-center gap-space-sm p-2 rounded-xl hover:bg-surface-container-high/50 group transition-colors" data-path="artist-adele" href="#"><div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0 text-secondary font-headline-sm text-headline-sm">A</div><div class="flex flex-col min-w-0 flex-1"><span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">Adele</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Artista • Pop / Soul</span></div></a><a class="flex items-center gap-space-sm p-2 rounded-xl hover:bg-surface-container-high/50 group transition-colors" data-path="artist-alex-warren" href="#"><div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0 text-secondary font-headline-sm text-headline-sm">W</div><div class="flex flex-col min-w-0 flex-1"><span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">Alex Warren</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Artista • Indie Pop</span></div></a><a class="flex items-center gap-space-sm p-2 rounded-xl hover:bg-surface-container-high/50 group transition-colors" data-path="artist-angelina-mango" href="#"><div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0 text-secondary font-headline-sm text-headline-sm">M</div><div class="flex flex-col min-w-0 flex-1"><span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">Angelina Mango</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Artista • Urban</span></div></a><a class="flex items-center gap-space-sm p-2 rounded-xl hover:bg-surface-container-high/50 group transition-colors" data-path="artist-anna" href="#"><div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0 text-secondary font-headline-sm text-headline-sm">N</div><div class="flex flex-col min-w-0 flex-1"><span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">ANNA</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Artista • Hip Hop</span></div></a></div></div></aside><div class="pl-[340px] pr-4"><header class="fixed top-3 left-[340px] right-4 h-16 bg-surface-container-low/60 backdrop-blur-2xl rounded-2xl z-30 flex items-center justify-between px-space-lg shadow-[0_12px_32px_rgba(0,0,0,0.3)]"><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5"><button class="w-8 h-8 rounded-full bg-surface-container-high/60 hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-all"><span class="material-symbols-outlined text-[18px]">chevron_left</span></button><button class="w-8 h-8 rounded-full bg-surface-container-high/60 hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-all"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button></div><div class="hidden md:flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm"><span class="hover:text-on-surface cursor-pointer">Studio</span><span class="text-outline-variant">/</span><span class="text-on-surface font-label-md text-label-md">Spatial Master Canvas</span></div></div><div class="flex items-center gap-space-md"><a class="w-8 h-8 rounded-full bg-surface-container-high/60 hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span></a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-20 pb-28 min-h-screen"><div class="flex flex-col w-full">
+<!-- Interactive Pill Filter Navigation Strip -->
+<section class="w-full flex items-center justify-between pb-6 gap-4">
+<div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+<button class="px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-high/60 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+<span>Playlist</span>
+</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-high/60 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+<span>Album</span>
+</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-high/60 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+<span>Artisti</span>
+</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-high/60 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+<span>Brani</span>
+</button>
+<!-- Active Pill with Cyber Neon Violet Halo -->
+<button class="px-5 py-2 rounded-full font-label-md text-label-md bg-gradient-to-r from-primary-container to-secondary-container text-on-primary-container shadow-[0_0_20px_rgba(157,78,221,0.55)] flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-on-primary-container animate-pulse"></span>
+<span>Preferiti</span>
+</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-high/60 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+<span>Cronologia</span>
+</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-high/60 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+<span>Desiderati</span>
+</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-high/60 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">upload_file</span>
+<span>Importa</span>
+</button>
+</div>
+<!-- Quick Audio Stream Engine Status Indicator -->
+
+</section>
+<!-- Hero Header Block: Brani Preferiti Glass Monument -->
+<section class="relative w-full rounded-2xl bg-gradient-to-br from-surface-container-low/90 via-surface-container/70 to-surface-container-lowest/90 backdrop-blur-2xl p-6 lg:p-8 shadow-[0_20px_48px_rgba(0,0,0,0.55)] overflow-hidden mb-8">
+<!-- Backing Ambient Atmospheric Glows -->
+<div class="absolute -right-20 -bottom-24 w-96 h-96 bg-primary-container/15 rounded-full blur-[110px] pointer-events-none"></div>
+<div class="absolute top-0 right-1/3 w-64 h-64 bg-secondary-container/20 rounded-full blur-[90px] pointer-events-none"></div>
+<div class="relative z-10 flex flex-col md:flex-row items-start md:items-end gap-6 lg:gap-8">
+<!-- 180x180 Specially Styled Fav Glass Icon Shield -->
+<div class="relative group flex-shrink-0">
+<div class="absolute -inset-1 rounded-[28px] bg-gradient-to-tr from-primary-container via-secondary to-tertiary-fixed-dim opacity-70 blur-xl group-hover:opacity-100 transition-opacity"></div>
+<div class="relative w-36 h-36 lg:w-44 lg:h-44 rounded-2xl bg-gradient-to-br from-primary-container via-secondary-container to-surface-container-high flex items-center justify-center shadow-[0_16px_36px_rgba(104,7,186,0.5)] overflow-hidden">
+<div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.25),transparent_70%)]"></div>
+<!-- Internal Animated Equalizer Visual Accent in Corner -->
+<div class="absolute bottom-3 right-3 flex items-end gap-1 opacity-60">
+<span class="w-1 h-3 bg-on-primary rounded-full animate-bounce"></span>
+<span class="w-1 h-5 bg-on-primary rounded-full animate-bounce [animation-delay:0.15s]"></span>
+<span class="w-1 h-2 bg-on-primary rounded-full animate-bounce [animation-delay:0.3s]"></span>
+</div>
+<span class="material-symbols-outlined text-on-primary-container text-[64px] lg:text-[76px] drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)]" style="font-variation-settings: &quot;FILL&quot; 1;">
+            favorite
+          </span>
+</div>
+</div>
+<!-- Info & Metadata Details -->
+<div class="flex flex-col gap-2 min-w-0 flex-1">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container/30 text-primary font-badge-mono text-badge-mono uppercase tracking-widest">
+            PLAYLIST SPECIALE • SALVATI
+          </span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-container/30 text-tertiary font-badge-mono text-badge-mono flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">offline_pin</span> OFFLINE SYNC
+          </span>
+</div>
+<h1 class="font-display-hero text-headline-lg lg:text-display-hero text-on-surface tracking-tight leading-none mt-1">
+          Brani preferiti
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mt-1 leading-relaxed">
+          Tutti i pezzi a cui hai lasciato un cuore. Sincronizzati in locale e pronti per l'ascolto offline ad altissima fedeltà con upmixing binaurale.
+        </p>
+<!-- Stats Chips Bar -->
+<div class="flex flex-wrap items-center gap-3 pt-3 text-on-surface-variant font-label-md text-label-md">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-primary">audiotrack</span>
+<span>348 brani</span>
+</div>
+<span class="text-outline-variant">•</span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">schedule</span>
+<span>19 ore 45 min</span>
+</div>
+<span class="text-outline-variant">•</span>
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container-high/80 text-tertiary">
+<span class="material-symbols-outlined text-[14px]">high_quality</span>
+<span class="font-badge-mono text-badge-mono uppercase">100% Lossless FLAC</span>
+</div>
+<span class="text-outline-variant">•</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">Aggiornato 12 minuti fa</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Action Cockpit & Search Bar -->
+<section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6">
+<!-- Play Catalysts & Main Actions -->
+<div class="flex items-center gap-3">
+<!-- Master Big Play Button -->
+<button class="w-14 h-14 rounded-full bg-gradient-to-tr from-primary-container via-secondary-container to-primary text-on-primary flex items-center justify-center shadow-[0_0_28px_rgba(157,78,221,0.65)] hover:scale-105 active:scale-95 transition-all" id="master-play-btn">
+<span class="material-symbols-outlined text-[32px]" style="font-variation-settings: &quot;FILL&quot; 1;">play_arrow</span>
+</button>
+<!-- Shuffle Play Catalyst -->
+<button class="w-11 h-11 rounded-full bg-surface-container-high/70 hover:bg-surface-container-highest text-on-surface-variant hover:text-primary flex items-center justify-center transition-all shadow-sm">
+<span class="material-symbols-outlined text-[22px]">shuffle</span>
+</button>
+<!-- Batch Download Local Offline -->
+<button class="w-11 h-11 rounded-full bg-surface-container-high/70 hover:bg-surface-container-highest text-on-surface-variant hover:text-tertiary flex items-center justify-center transition-all shadow-sm">
+<span class="material-symbols-outlined text-[22px]">arrow_circle_down</span>
+</button>
+<!-- Overflow Menu Options -->
+<button class="w-11 h-11 rounded-full bg-surface-container-high/70 hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-all shadow-sm">
+<span class="material-symbols-outlined text-[22px]">more_horiz</span>
+</button>
+</div>
+<!-- Filter In-Playlist Search & Sorting Engine -->
+<div class="flex items-center gap-3">
+<!-- Fast Filter Input -->
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full bg-surface-container-high/60 backdrop-blur-md text-on-surface placeholder:text-on-surface-variant/70 font-body-sm text-body-sm pl-9 pr-8 py-2 rounded-xl focus:outline-none focus:bg-surface-container-highest/90 focus:shadow-[0_0_16px_rgba(157,78,221,0.3)] transition-all" id="track-search-input" placeholder="Cerca tra i preferiti..." type="text">
+<button class="hidden absolute right-2.5 top-2.5 text-on-surface-variant hover:text-on-surface" id="search-clear-btn">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- Sorter Pill Menu -->
+<div class="relative flex items-center">
+<button class="h-10 px-3.5 rounded-xl bg-surface-container-high/60 hover:bg-surface-container-highest text-on-surface font-label-md text-label-md flex items-center gap-2 transition-all" id="sort-selector-btn">
+<span class="material-symbols-outlined text-[18px] text-primary">swap_vert</span>
+<span id="current-sort-label">Personalizzato</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Track Table Section Container -->
+<section class="w-full bg-surface-container-low/50 backdrop-blur-xl rounded-2xl p-2 md:p-4 shadow-[0_12px_36px_rgba(0,0,0,0.35)]">
+<!-- Table Column Headers -->
+<div class="grid grid-cols-[36px_minmax(200px,2fr)_minmax(140px,1.5fr)_70px_70px_36px] items-center gap-3 px-3 py-2 text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider mb-1">
+<div class="text-center font-badge-mono">#</div>
+<div>Titolo</div>
+<div class="hidden sm:block">Album</div>
+<div class="text-center">Formato</div>
+<div class="text-right">
+<span class="material-symbols-outlined text-[16px] inline-block align-middle">schedule</span>
+</div>
+<div></div>
+</div>
+<!-- Track Rows List -->
+<div class="flex flex-col gap-1" id="tracklist-container">
+<!-- Track 1: EL PIBE DE ORO -->
+<div class="track-row group relative grid grid-cols-[36px_minmax(200px,2fr)_minmax(140px,1.5fr)_70px_70px_36px] items-center gap-3 px-3 py-2.5 rounded-xl bg-transparent hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-artist="Geolier, Poison Beatz" data-title="EL PIBE DE ORO">
+<div class="flex items-center justify-center font-badge-mono text-badge-mono text-on-surface-variant group-hover:text-primary">
+<span class="track-index group-hover:hidden">01</span>
+<button class="hidden group-hover:flex items-center justify-center w-7 h-7 rounded-full bg-primary-container text-on-primary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-highest shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Album cover for DIO LO SA featuring urban Italian rap aesthetics with dramatic black and white high contrast lighting, gold chain details and subtle violet atmospheric smoke." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBre8tRhU6QjDlkhqq_evga1GEUs3peNUDE1-SdDvpVRnWSPA_84aSV5YT1TvFTmMoUJAjqte_c7kbHHalMzpiRGOyd34UI-q4xvhfNfAZeZ4ucNMDtY_Tm-v3OmVkHoEa0YzqOaU8kFeBAkik8ZyUf1PRdQrMFp1HMLx5ibVuonan-seFCXA6ZF_GHiVLYKXpEGKEzRK9eq0Xfg6qRdupcs9izMcbKlUqBTUpIVWgX">
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">EL PIBE DE ORO</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Geolier, Poison Beatz</span>
+</div>
+</div>
+<div class="hidden sm:block font-body-sm text-body-sm text-on-surface-variant truncate">
+          DIO LO SA
+        </div>
+<div class="flex justify-center">
+<span class="px-1.5 py-0.5 rounded bg-tertiary-container/30 text-tertiary font-badge-mono text-badge-mono uppercase">
+            FLAC Master
+          </span>
+</div>
+<div class="flex items-center justify-end gap-2 text-right">
+<button class="like-btn text-primary hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">favorite</span>
+</button>
+<span class="font-badge-mono text-badge-mono text-on-surface-variant">2:35</span>
+</div>
+<div class="flex justify-end">
+<button class="w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Track 2: Spie -->
+<div class="track-row group relative grid grid-cols-[36px_minmax(200px,2fr)_minmax(140px,1.5fr)_70px_70px_36px] items-center gap-3 px-3 py-2.5 rounded-xl bg-transparent hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-artist="Shiva" data-title="Spie">
+<div class="flex items-center justify-center font-badge-mono text-badge-mono text-on-surface-variant group-hover:text-primary">
+<span class="track-index group-hover:hidden">02</span>
+<button class="hidden group-hover:flex items-center justify-center w-7 h-7 rounded-full bg-primary-container text-on-primary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-highest shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Album cover art for Vangelo with dark moody streetwear cyberpunk aesthetic, neon cyan backlight cross silhouette and midnight rain textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfAYdvE6GpsFCykimEPgcNEKBEkFQHFmzBSZ7PPcrJPatqf0DZTFYLbGDSziI3fh4Nmhwpu1kXg94BXoZK6sn7604q1KeBvxqHTa2ff5Gus-iw_m9bYd2y0eQws91bZH_-dxLzj6MLnzY6lYEB7tHA02gu8tvHp_uILkTpgvFy6YG-Fl26KceJ8jhakXoyx3Kx8B0rruf4p-xv2l72-zLSWqdmRssg2uslD6FG2rDO">
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">Spie</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Shiva</span>
+</div>
+</div>
+<div class="hidden sm:block font-body-sm text-body-sm text-on-surface-variant truncate">
+          Vangelo
+        </div>
+<div class="flex justify-center">
+<span class="px-1.5 py-0.5 rounded bg-tertiary-container/30 text-tertiary font-badge-mono text-badge-mono uppercase">
+            Hi-Res 96k
+          </span>
+</div>
+<div class="flex items-center justify-end gap-2 text-right">
+<button class="like-btn text-primary hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">favorite</span>
+</button>
+<span class="font-badge-mono text-badge-mono text-on-surface-variant">3:05</span>
+</div>
+<div class="flex justify-end">
+<button class="w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Track 3: BON TON -->
+<div class="track-row group relative grid grid-cols-[36px_minmax(200px,2fr)_minmax(140px,1.5fr)_70px_70px_36px] items-center gap-3 px-3 py-2.5 rounded-xl bg-transparent hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-artist="Drillionaire, Lazza, BLANCO, Sfera Ebbasta" data-title="BON TON">
+<div class="flex items-center justify-center font-badge-mono text-badge-mono text-on-surface-variant group-hover:text-primary">
+<span class="track-index group-hover:hidden">03</span>
+<button class="hidden group-hover:flex items-center justify-center w-7 h-7 rounded-full bg-primary-container text-on-primary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-highest shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Album art for 10 album featuring an ultra-clean chrome luxury emblem on deep matte carbon obsidian background with subtle holographic purple reflections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXZ7PG03fc1g8lEQO5bDWKeAImNZHJVTf43cDXuVQ5Zjo1SMxImWitqJVqxQ2GAc1s6Y7ldDCBcbXT-bPFKqEe3aadkLG0EoDw78lBCjmQkLF4sfwnrZzphkLvQXTK9QZ13vAZkFnwfOXSkl9mS5h6WDZahMF3BhIai6QIAH8p3Zn4uxvMlF1X4QIQhoT6t5DtljWodMfymOWDwSwOcb-jfvREbSuY12HJOCSZDLjt">
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">BON TON</span>
+<span class="px-1 py-0.2 rounded bg-surface-container-highest text-on-surface-variant font-badge-mono text-[9px] uppercase">E</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Drillionaire, Lazza, BLANCO, Sfera Ebbasta</span>
+</div>
+</div>
+<div class="hidden sm:block font-body-sm text-body-sm text-on-surface-variant truncate">
+          10
+        </div>
+<div class="flex justify-center">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface font-badge-mono text-badge-mono uppercase">
+            Atmos
+          </span>
+</div>
+<div class="flex items-center justify-end gap-2 text-right">
+<button class="like-btn text-primary hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">favorite</span>
+</button>
+<span class="font-badge-mono text-badge-mono text-on-surface-variant">3:58</span>
+</div>
+<div class="flex justify-end">
+<button class="w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Track 4: Il Doc 3 -->
+<div class="track-row group relative grid grid-cols-[36px_minmax(200px,2fr)_minmax(140px,1.5fr)_70px_70px_36px] items-center gap-3 px-3 py-2.5 rounded-xl bg-transparent hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-artist="VillaBanks, Tony Effe, Slings" data-title="Il Doc 3">
+<div class="flex items-center justify-center font-badge-mono text-badge-mono text-on-surface-variant group-hover:text-primary">
+<span class="track-index group-hover:hidden">04</span>
+<button class="hidden group-hover:flex items-center justify-center w-7 h-7 rounded-full bg-primary-container text-on-primary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-highest shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Album artwork for Il Doc 3 single with vibrant neo-noir magenta lighting, slick sports car leather interior details and moody dusk atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCl3Kr1N981kuzU7cgH6K7if7hbPySTX6Z-PBSSzY0NFyyYUEb_jrkuZNScYuN4DEJxCa-ROvCJLv6LzwrIHQUoW8lA8DkUairi4GChsuNTPMZxTQjnnsCpkZjvFv08U0cB5wy2-MDC8a5BjvGs83rCYcUxLAxzG6jahKLTILT3pRr43uZ4Zu_J45RwojlefXpCkMvevFzrwqL00_DCMww2XuRWtAp_kn_AsjXy6exi">
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">Il Doc 3 (feat. Tony Effe, Slings)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">VillaBanks, Tony Effe, Slings</span>
+</div>
+</div>
+<div class="hidden sm:block font-body-sm text-body-sm text-on-surface-variant truncate">
+          Il Doc 3
+        </div>
+<div class="flex justify-center">
+<span class="px-1.5 py-0.5 rounded bg-tertiary-container/30 text-tertiary font-badge-mono text-badge-mono uppercase">
+            FLAC
+          </span>
+</div>
+<div class="flex items-center justify-end gap-2 text-right">
+<button class="like-btn text-primary hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">favorite</span>
+</button>
+<span class="font-badge-mono text-badge-mono text-on-surface-variant">3:12</span>
+</div>
+<div class="flex justify-end">
+<button class="w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Track 5: FENTANYL -->
+<div class="track-row group relative grid grid-cols-[36px_minmax(200px,2fr)_minmax(140px,1.5fr)_70px_70px_36px] items-center gap-3 px-3 py-2.5 rounded-xl bg-transparent hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-artist="Lazza, Sfera Ebbasta" data-title="FENTANYL">
+<div class="flex items-center justify-center font-badge-mono text-badge-mono text-on-surface-variant group-hover:text-primary">
+<span class="track-index group-hover:hidden">05</span>
+<button class="hidden group-hover:flex items-center justify-center w-7 h-7 rounded-full bg-primary-container text-on-primary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-highest shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Album visual cover for LOCURA by Lazza featuring an avant-garde surreal bull sculpture in molten violet metallic sheen against an pitch-dark void." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOUvR1tM5plKnHECOo8tjoFu7fJkFCO8X8vKaB8eXTFjAxkjR00bagLEc4hXEIYWSMvY-EixpF0LqOeJPwQuM-HkpA7CwtO1ABaH6F7HsuAjSV16MUBeTZqrZ-hed2se_KgkiX36SDVZpcI__lJ1D9nP6iYMSl2Q7BFKF6sb8M7wj3CKb0cyZDkSNxLemEtEaSCzzNw0hN2glBHyMXoJcC6kzRYoQc5TrYsoxyOOYs">
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">FENTANYL</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Lazza, Sfera Ebbasta</span>
+</div>
+</div>
+<div class="hidden sm:block font-body-sm text-body-sm text-on-surface-variant truncate">
+          LOCURA
+        </div>
+<div class="flex justify-center">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-secondary font-badge-mono text-badge-mono uppercase">
+            360 Audio
+          </span>
+</div>
+<div class="flex items-center justify-end gap-2 text-right">
+<button class="like-btn text-primary hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">favorite</span>
+</button>
+<span class="font-badge-mono text-badge-mono text-on-surface-variant">3:08</span>
+</div>
+<div class="flex justify-end">
+<button class="w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Track 6: Pensando a lei -->
+<div class="track-row group relative grid grid-cols-[36px_minmax(200px,2fr)_minmax(140px,1.5fr)_70px_70px_36px] items-center gap-3 px-3 py-2.5 rounded-xl bg-transparent hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-artist="Baby Gang" data-title="Pensando a lei">
+<div class="flex items-center justify-center font-badge-mono text-badge-mono text-on-surface-variant group-hover:text-primary">
+<span class="track-index group-hover:hidden">06</span>
+<button class="hidden group-hover:flex items-center justify-center w-7 h-7 rounded-full bg-primary-container text-on-primary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-highest shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Album art for Delinquente showing a dramatic cinematic dusk horizon over modern European housing projects with vivid violet cloud formations." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCyxSnyChDlTuJJSJsQ_NCw8LiFSIHetL2TIaMNTy2oKg8iqAvpFJEFdnvRVpu8KZil6u6Q4EiyKVx_ijiLUAqB_IcG4JZIltVFPDHUPEiCmro6Mw0RXNGv1PtIJIP4jjCBRyY56s079Q2xvbzKRe6zZefgDiPjwuc9g9LebXeRNbuw2-cpLbOegxAZDU1UU0fjQ5SHsS14NR4BY80YTVx7SgLBVfWv-2_uBfQvjnV">
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">Pensando a lei</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Baby Gang</span>
+</div>
+</div>
+<div class="hidden sm:block font-body-sm text-body-sm text-on-surface-variant truncate">
+          Delinquente
+        </div>
+<div class="flex justify-center">
+<span class="px-1.5 py-0.5 rounded bg-tertiary-container/30 text-tertiary font-badge-mono text-badge-mono uppercase">
+            Lossless
+          </span>
+</div>
+<div class="flex items-center justify-end gap-2 text-right">
+<button class="like-btn text-primary hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">favorite</span>
+</button>
+<span class="font-badge-mono text-badge-mono text-on-surface-variant">2:48</span>
+</div>
+<div class="flex justify-end">
+<button class="w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Track 7: Cupido -->
+<div class="track-row group relative grid grid-cols-[36px_minmax(200px,2fr)_minmax(140px,1.5fr)_70px_70px_36px] items-center gap-3 px-3 py-2.5 rounded-xl bg-transparent hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-artist="Sfera Ebbasta, Quavo" data-title="Cupido">
+<div class="flex items-center justify-center font-badge-mono text-badge-mono text-on-surface-variant group-hover:text-primary">
+<span class="track-index group-hover:hidden">07</span>
+<button class="hidden group-hover:flex items-center justify-center w-7 h-7 rounded-full bg-primary-container text-on-primary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-highest shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Album cover art for Rockstar featuring electric purple smoke, a diamond encrusted microphone, and sleek urban trap styling." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1a1LIB6SCX5QrrDfOgaj8g-cwJvse3J4t-OuCI6E_aDXcNg2B76quV1UDd_y-Cfs9hQljGwbwbeN_QlUZF9hdRMdC0G5TFWPJK0yHHYQKt68QfQ8UVIyk6G_0-QL8RtVTKf8V4ZG2uTu3cebZROizPVzWS9agOQak4Y_BvUq7in0qoeLwM-JSLVMq0DlxWYUSR1Gv7U0GUljntdv_76WFQ-ZtES3OOOlR3TYytQ9V">
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">Cupido (feat. Quavo)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Sfera Ebbasta, Quavo</span>
+</div>
+</div>
+<div class="hidden sm:block font-body-sm text-body-sm text-on-surface-variant truncate">
+          Rockstar
+        </div>
+<div class="flex justify-center">
+<span class="px-1.5 py-0.5 rounded bg-tertiary-container/30 text-tertiary font-badge-mono text-badge-mono uppercase">
+            Master
+          </span>
+</div>
+<div class="flex items-center justify-end gap-2 text-right">
+<button class="like-btn text-primary hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">favorite</span>
+</button>
+<span class="font-badge-mono text-badge-mono text-on-surface-variant">3:30</span>
+</div>
+<div class="flex justify-end">
+<button class="w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Acoustic Analytics Card: Listening Habits Insight -->
+<section class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-4">
+<!-- Spatial Audio Profile Mini-Widget -->
+
+<!-- Favorite Genre Split Progress -->
+
+<!-- Quick Audio Quality Download Preset -->
+
+</section>
+<!-- Inline Micro-interaction Script -->
+<script>
+    (function initFavoritesInteractions() {
+      // Toggle favorite hearts state
+      const likeButtons = document.querySelectorAll('.like-btn');
+      likeButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (icon.getAttribute('style') && icon.getAttribute('style').includes("'FILL' 1")) {
+            icon.style.fontVariationSettings = "'FILL' 0";
+            btn.classList.remove('text-primary');
+            btn.classList.add('text-on-surface-variant');
+          } else {
+            icon.style.fontVariationSettings = "'FILL' 1";
+            btn.classList.add('text-primary');
+            btn.classList.remove('text-on-surface-variant');
+          }
+        });
+      });
+
+      // Quick in-playlist live search filter
+      const searchInput = document.getElementById('track-search-input');
+      const clearBtn = document.getElementById('search-clear-btn');
+      const trackRows = document.querySelectorAll('.track-row');
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          const query = e.target.value.toLowerCase().trim();
+          if (query.length > 0) {
+            clearBtn.classList.remove('hidden');
+          } else {
+            clearBtn.classList.add('hidden');
+          }
+
+          trackRows.forEach(row => {
+            const title = (row.getAttribute('data-title') || '').toLowerCase();
+            const artist = (row.getAttribute('data-artist') || '').toLowerCase();
+            if (title.includes(query) || artist.includes(query)) {
+              row.style.display = 'grid';
+            } else {
+              row.style.display = 'none';
+            }
+          });
+        });
+
+        clearBtn.addEventListener('click', () => {
+          searchInput.value = '';
+          clearBtn.classList.add('hidden');
+          trackRows.forEach(row => row.style.display = 'grid');
+          searchInput.focus();
+        });
+      }
+
+      // Master play button toggle state
+      const masterPlay = document.getElementById('master-play-btn');
+      if (masterPlay) {
+        masterPlay.addEventListener('click', () => {
+          const icon = masterPlay.querySelector('.material-symbols-outlined');
+          if (icon.textContent.trim() === 'play_arrow') {
+            icon.textContent = 'pause';
+            masterPlay.classList.add('shadow-[0_0_36px_rgba(157,78,221,0.85)]');
+          } else {
+            icon.textContent = 'play_arrow';
+            masterPlay.classList.remove('shadow-[0_0_36px_rgba(157,78,221,0.85)]');
+          }
+        });
+      }
+
+      // Sort button toggling labels
+      const sortBtn = document.getElementById('sort-selector-btn');
+      const sortLabel = document.getElementById('current-sort-label');
+      const sortModes = ['Personalizzato', 'Data di aggiunta', 'Artista', 'Titolo'];
+      let currentIdx = 0;
+
+      if (sortBtn && sortLabel) {
+        sortBtn.addEventListener('click', () => {
+          currentIdx = (currentIdx + 1) % sortModes.length;
+          sortLabel.textContent = sortModes[currentIdx];
+        });
+      }
+    })();
+  </script>
+</div></main></div><div class="fixed bottom-3 left-3 right-3 h-20 bg-surface-container-low/85 backdrop-blur-3xl rounded-2xl z-50 flex items-center justify-between px-space-lg shadow-[0_16px_40px_rgba(0,0,0,0.65),0_0_24px_rgba(157,78,221,0.15)]"><div class="flex items-center gap-space-md w-1/4 min-w-[220px]"><div class="relative w-12 h-12 rounded-xl bg-surface-container-highest flex-shrink-0 flex items-center justify-center overflow-hidden shadow-[0_0_16px_rgba(157,78,221,0.25)]"><div class="w-full h-full bg-gradient-to-tr from-secondary-container via-surface-container-high to-primary flex items-center justify-center text-on-primary font-headline-sm text-headline-sm">KC</div></div><div class="flex flex-col min-w-0"><div class="flex items-center gap-1.5"><span class="font-label-md text-label-md text-on-surface truncate">Krusty Crack</span><span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-tertiary font-badge-mono text-badge-mono leading-none">HQ</span></div><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Cocaine Boyz, Gvnball</span></div><button class="text-primary hover:scale-110 transition-transform ml-1"><span class="material-symbols-outlined text-[20px] text-primary">favorite</span></button></div><div class="flex flex-col items-center justify-center gap-1.5 flex-1 max-w-2xl px-space-md"><div class="flex items-center gap-space-lg"><button class="relative text-primary hover:text-primary-fixed transition-colors"><span class="material-symbols-outlined text-[20px]">shuffle</span><span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"></span></button><button class="text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">skip_previous</span></button><button class="w-11 h-11 rounded-full bg-gradient-to-tr from-primary-container to-secondary-container text-on-primary flex items-center justify-center shadow-[0_0_22px_rgba(157,78,221,0.6)] hover:scale-105 active:scale-95 transition-all"><span class="material-symbols-outlined text-[24px]">pause</span></button><button class="text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">skip_next</span></button><button class="text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">repeat</span></button></div><div class="w-full flex items-center gap-space-sm font-badge-mono text-badge-mono text-on-surface-variant"><span class="w-8 text-right">1:09</span><div class="relative flex-1 h-1.5 bg-surface-container-highest rounded-full overflow-hidden cursor-pointer group"><div class="absolute left-0 top-0 bottom-0 w-[55%] bg-gradient-to-r from-secondary to-primary rounded-full group-hover:brightness-125 transition-all"></div></div><span class="w-8 text-left">2:09</span></div></div><div class="flex items-center justify-end gap-space-md w-1/4 min-w-[200px]"><button class="text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">queue_music</span></button><button class="text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">devices</span></button><div class="flex items-center gap-2 w-28"><span class="material-symbols-outlined text-on-surface-variant text-[18px]">volume_up</span><div class="relative flex-1 h-1.5 bg-surface-container-highest rounded-full overflow-hidden cursor-pointer"><div class="absolute left-0 top-0 bottom-0 w-[70%] bg-on-surface rounded-full"></div></div></div><button class="text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">fullscreen</span></button></div></div>
+
+</body></html>

@@ -1,0 +1,32 @@
+# Rust / Cargo build outputs
+/target/
+
+# Release binaries (publish via GitHub Releases instead of Git history)
+/dist/
+
+# Android / Gradle build outputs & native compiled .so libraries
+/app-android/.gradle/
+/app-android/.kotlin/
+/app-android/build/
+/app-android/app/build/
+/app-android/app/src/main/jniLibs/
+/app-android/local.properties
+
+# Signing keys & secrets (NEVER commit private keystores or credentials!)
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+.env
+.env.*
+
+# Local toolchain configuration & temporary files
+/.toolchain/
+/.toolchain-env.json
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.part
+.DS_Store
+Thumbs.db

@@ -1,0 +1,493 @@
+import "../../assets/fonts/PlusJakartaSans.ttf";
+import "../../assets/fonts/Inter.ttf";
+import "../../assets/fonts/MaterialSymbolsOutlined.ttf";
+
+import { Theme, UiTrack, UiAlbum, UiArtist, UiPlaylist, UiGenre, UiDownload, UiWishlist, UiLyricLine, UiEqPreset } from "theme.slint";
+import { LeftSidebar, FloatingTopBar, RightDrawer320, BottomPlayerBar } from "panels.slint";
+import { LoginView, HomeView, SearchView, CollectionTracksView, LibraryCatalogView, EqualizerExpandedView, DownloadsView, WishlistView, SettingsView } from "views.slint";
+
+export { Theme, UiTrack, UiAlbum, UiArtist, UiPlaylist, UiGenre, UiDownload, UiWishlist, UiLyricLine, UiEqPreset }
+
+export component MainWindow inherits Window {
+    title: "MusicFlow • Navidrome Spatial Studio";
+    min-width: 980px;
+    min-height: 660px;
+    preferred-width: 1440px;
+    preferred-height: 900px;
+    background: Theme.canvas;
+    default-font-family: Theme.font-body;
+
+    // Auth & Navigation State
+    in-out property <bool> logged-in: false;
+    in-out property <int> active-page: 0;
+    // 0=Home, 1=Search, 2=CollectionTracks (Tracks/Favorites/History/Album/Playlist/Artist),
+    // 3=Wishlist, 4=Downloads, 5=LibraryCatalog (Playlists/Albums/Artists), 6=ExpandedEQ, 7=Settings
+    in-out property <int> sidebar-nav: 0;
+    in-out property <int> sidebar-filter: 0;
+    in-out property <int> lib-pill: 3;
+    in-out property <string> top-section-title: "Home";
+    in-out property <bool> is-online: true;
+
+    // Login / Server Form
+    in-out property <string> server-url: "http://localhost:4533";
+    in-out property <string> username: "";
+    in-out property <string> password: "";
+    in-out property <bool> accept-invalid-certs: false;
+    in-out property <string> login-status: "";
+    in-out property <bool> login-error: false;
+    in-out property <bool> login-busy: false;
+
+    // Right 320px Drawer State
+    in-out property <bool> drawer-open: false;
+    in-out property <int> drawer-tab: 0;
+
+    // Library & Home Models
+    in property <[UiTrack]> quick-tracks: [];
+    in property <[UiAlbum]> recent-albums: [];
+    in property <[UiAlbum]> newest-albums: [];
+    in property <[UiPlaylist]> playlists: [];
+    in property <[UiAlbum]> all-albums: [];
+    in property <[UiArtist]> artists: [];
+    in property <[UiGenre]> genres: [];
+    in property <int> favorites-count: 0;
+
+    // Collection View State
+    in property <string> collection-badge: "LIBRERIA";
+    in property <string> collection-title: "Tutti i brani";
+    in property <string> collection-subtitle: "";
+    in property <string> collection-icon: "music_note";
+    in property <image> collection-cover;
+    in property <bool> collection-has-cover: false;
+    in property <[UiTrack]> collection-tracks: [];
+    in-out property <string> collection-filter: "";
+
+    // Search State
+    in-out property <string> search-query: "";
+    in-out property <bool> search-lossless-only: false;
+    in property <[string]> recent-searches: [];
+    in property <[UiAlbum]> search-albums: [];
+    in property <[UiTrack]> search-tracks: [];
+
+    // Playback State
+    in property <UiTrack> current-track;
+    in property <bool> has-track: false;
+    in property <string> current-track-id: "";
+    in property <bool> is-playing: false;
+    in property <bool> shuffle-on: false;
+    in property <int> repeat-mode: 0;
+    in property <float> playback-progress: 0.0;
+    in property <string> elapsed-text: "0:00";
+    in property <string> duration-text: "0:00";
+    in-out property <float> volume: 0.65;
+    in-out property <bool> muted: false;
+    in property <[UiTrack]> queue-tracks: [];
+    in property <int> current-queue-index: -1;
+    in property <[UiLyricLine]> lyric-lines: [];
+
+    // Equalizer State
+    in-out property <bool> eq-enabled: false;
+    in-out property <float> eq-preamp: 0.0;
+    in-out property <[float]> eq-bands: [0,0,0,0,0,0,0,0,0,0];
+    in property <[UiEqPreset]> eq-presets: [];
+    in property <string> active-preset-id: "flat";
+
+    // Downloads, Wishlist & Settings State
+    in property <string> downloads-dir: "";
+    in property <string> storage-summary: "";
+    in property <float> cache-usage-ratio: 0.0;
+    in-out property <bool> wifi-only: false;
+    in-out property <bool> original-flac: true;
+    in-out property <int> stream-quality-idx: 0;
+    in-out property <int> cache-limit-mb: 2048;
+    in-out property <int> crossfade-secs: 0;
+    in-out property <bool> prefetch-enabled: true;
+    in property <[UiDownload]> downloads: [];
+    in property <[UiWishlist]> wishlist-items: [];
+
+    // Callbacks wired to Rust event controller
+    callback test-connection();
+    callback save-and-connect();
+    callback logout();
+    callback navigate-sidebar(int);
+    callback nav-back();
+    callback nav-forward();
+    callback toggle-online-mode();
+    callback sidebar-lib-search(string);
+
+    callback play-random-mix();
+    callback play-quick-track(int);
+    callback open-album(string);
+    callback play-album(string);
+    callback open-artist(string);
+    callback open-playlist(string);
+    callback open-favorites();
+    callback select-lib-category(int);
+    callback create-playlist(string);
+    callback delete-playlist(string);
+
+    callback submit-search(string);
+    callback remove-recent-search(string);
+    callback clear-recent-searches();
+    callback select-genre(string);
+    callback play-search-track(int);
+    callback download-search-track(int);
+    callback queue-search-track(int);
+
+    callback collection-filter-changed(string);
+    callback collection-play-all();
+    callback collection-shuffle-all();
+    callback collection-download-all();
+    callback play-collection-track(int);
+    callback download-collection-track(int);
+    callback queue-collection-track(int);
+    callback toggle-track-star(string, bool);
+
+    callback play-pause();
+    callback prev-track();
+    callback next-track();
+    callback toggle-shuffle();
+    callback cycle-repeat();
+    callback seek-ratio(float);
+    callback volume-changed(float);
+    callback toggle-mute();
+    callback jump-queue(int);
+    callback move-queue(int, int);
+    callback remove-queue(int);
+
+    callback eq-toggled(bool);
+    callback eq-reset();
+    callback eq-preset-selected(string);
+    callback eq-preamp-changed(float);
+    callback eq-band-changed(int, float);
+    callback save-custom-eq-preset(string);
+    callback delete-custom-eq-preset(string);
+
+    callback pick-download-folder();
+    callback pause-download(string);
+    callback resume-download(string);
+    callback cancel-download(string);
+    callback delete-download(string);
+    callback play-downloaded-track(string);
+
+    callback add-wishlist(string, string);
+    callback remove-wishlist(int);
+    callback check-wishlist-navidrome();
+    callback open-wishlist-match(string, string);
+
+    callback save-settings();
+    callback clear-cache();
+
+    // Global Keyboard Shortcuts (`Space` Play/Pause, `Ctrl+K` Quick Search, `Ctrl+Left/Right` Prev/Next, `M` Mute)
+    key-handler := FocusScope {
+        key-pressed(event) => {
+            if (!root.logged-in) {
+                return reject;
+            }
+            if (event.modifiers.control && (event.text == "k" || event.text == "K")) {
+                root.sidebar-nav = 1;
+                root.active-page = 1;
+                return accept;
+            }
+            if (event.modifiers.control && event.text == Key.RightArrow) {
+                root.next-track();
+                return accept;
+            }
+            if (event.modifiers.control && event.text == Key.LeftArrow) {
+                root.prev-track();
+                return accept;
+            }
+            if (!event.modifiers.control && event.text == " ") {
+                root.play-pause();
+                return accept;
+            }
+            return reject;
+        }
+
+        if !root.logged-in : LoginView {
+            width: 100%;
+            height: 100%;
+            server-url <=> root.server-url;
+            username <=> root.username;
+            password <=> root.password;
+            accept-invalid-certs <=> root.accept-invalid-certs;
+            status-message: root.login-status;
+            status-is-error: root.login-error;
+            busy: root.login-busy;
+            test-connection => { root.test-connection(); }
+            save-and-connect => { root.save-and-connect(); }
+        }
+
+        if root.logged-in : VerticalLayout {
+            padding: 12px;
+            spacing: 12px;
+
+            // Main Upper Area: LeftSidebar + Center Canvas + Collapsible 320px Right Drawer
+            HorizontalLayout {
+                vertical-stretch: 1;
+                spacing: 12px;
+
+                LeftSidebar {
+                    active-nav: root.sidebar-nav;
+                    sidebar-filter <=> root.sidebar-filter;
+                    favorites-count: root.favorites-count;
+                    wishlist-count: root.wishlist-items.length;
+                    downloads-count: root.downloads.length;
+                    playlists: root.playlists;
+                    artists: root.artists;
+                    navigate(idx) => { root.navigate-sidebar(idx); }
+                    set-sidebar-filter(f) => { root.sidebar-filter = f; }
+                    lib-search-edited(q) => { root.sidebar-lib-search(q); }
+                    open-favorites => { root.open-favorites(); }
+                    open-playlist(id) => { root.open-playlist(id); }
+                    open-artist(id) => { root.open-artist(id); }
+                    create-playlist-clicked => {
+                        root.lib-pill = 0;
+                        root.active-page = 5;
+                    }
+                }
+
+                // Center Streaming Canvas
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 12px;
+
+                    top-bar := FloatingTopBar {
+                        section-title: root.top-section-title;
+                        is-online: root.is-online;
+                        username: root.username;
+                        nav-back => { root.nav-back(); }
+                        nav-forward => { root.nav-forward(); }
+                        quick-search-submitted(q) => {
+                            root.search-query = q;
+                            root.sidebar-nav = 1;
+                            root.active-page = 1;
+                            root.submit-search(q);
+                        }
+                        open-settings => {
+                            root.top-section-title = Theme.italian ? "Impostazioni" : "Settings";
+                            root.active-page = 7;
+                        }
+                        toggle-online-simulation => { root.toggle-online-mode(); }
+                    }
+
+                    // Dynamic Central Views
+                    Rectangle {
+                        vertical-stretch: 1;
+                        clip: true;
+
+                        if root.active-page == 0 : HomeView {
+                            width: 100%;
+                            height: 100%;
+                            quick-tracks: root.quick-tracks;
+                            recent-albums: root.recent-albums;
+                            newest-albums: root.newest-albums;
+                            play-random-mix => { root.play-random-mix(); }
+                            open-all-tracks => { root.select-lib-category(3); }
+                            play-quick-track(i) => { root.play-quick-track(i); }
+                            open-album(id) => { root.open-album(id); }
+                            play-album(id) => { root.play-album(id); }
+                        }
+
+                        if root.active-page == 1 : SearchView {
+                            width: 100%;
+                            height: 100%;
+                            query <=> root.search-query;
+                            lossless-only <=> root.search-lossless-only;
+                            recent-queries: root.recent-searches;
+                            genres: root.genres;
+                            result-albums: root.search-albums;
+                            result-tracks: root.search-tracks;
+                            current-track-id: root.current-track-id;
+                            is-playing: root.is-playing;
+                            submit-search(q) => { root.submit-search(q); }
+                            remove-recent(q) => { root.remove-recent-search(q); }
+                            clear-recents => { root.clear-recent-searches(); }
+                            select-genre(g) => { root.select-genre(g); }
+                            open-album(id) => { root.open-album(id); }
+                            play-album(id) => { root.play-album(id); }
+                            play-result-track(i) => { root.play-search-track(i); }
+                            star-track(id, s) => { root.toggle-track-star(id, s); }
+                            download-track(i) => { root.download-search-track(i); }
+                            queue-track(i) => { root.queue-search-track(i); }
+                        }
+
+                        if root.active-page == 2 : CollectionTracksView {
+                            width: 100%;
+                            height: 100%;
+                            hero-badge: root.collection-badge;
+                            title: root.collection-title;
+                            subtitle: root.collection-subtitle;
+                            hero-icon: root.collection-icon;
+                            hero-cover: root.collection-cover;
+                            has-hero-cover: root.collection-has-cover;
+                            active-lib-pill: root.lib-pill;
+                            filter-text <=> root.collection-filter;
+                            tracks: root.collection-tracks;
+                            current-track-id: root.current-track-id;
+                            is-playing: root.is-playing;
+                            select-lib-pill(p) => { root.select-lib-category(p); }
+                            play-all => { root.collection-play-all(); }
+                            shuffle-all => { root.collection-shuffle-all(); }
+                            download-all => { root.collection-download-all(); }
+                            filter-changed(f) => { root.collection-filter-changed(f); }
+                            play-track-at(i) => { root.play-collection-track(i); }
+                            star-track(id, s) => { root.toggle-track-star(id, s); }
+                            download-track-at(i) => { root.download-collection-track(i); }
+                            queue-track-at(i) => { root.queue-collection-track(i); }
+                        }
+
+                        if root.active-page == 3 : WishlistView {
+                            width: 100%;
+                            height: 100%;
+                            items: root.wishlist-items;
+                            add-wish(t, a) => { root.add-wishlist(t, a); }
+                            remove-wish(id) => { root.remove-wishlist(id); }
+                            check-navidrome => { root.check-wishlist-navidrome(); }
+                            open-matched(tid, aid) => { root.open-wishlist-match(tid, aid); }
+                        }
+
+                        if root.active-page == 4 : DownloadsView {
+                            width: 100%;
+                            height: 100%;
+                            downloads-dir: root.downloads-dir;
+                            storage-summary: root.storage-summary;
+                            cache-usage-ratio: root.cache-usage-ratio;
+                            wifi-only <=> root.wifi-only;
+                            original-flac <=> root.original-flac;
+                            downloads: root.downloads;
+                            pick-download-folder => { root.pick-download-folder(); }
+                            toggle-wifi-only(v) => { root.wifi-only = v; root.save-settings(); }
+                            toggle-original-flac(v) => { root.original-flac = v; root.save-settings(); }
+                            pause-dl(id) => { root.pause-download(id); }
+                            resume-dl(id) => { root.resume-download(id); }
+                            cancel-dl(id) => { root.cancel-download(id); }
+                            delete-dl(id) => { root.delete-download(id); }
+                            play-downloaded(id) => { root.play-downloaded-track(id); }
+                        }
+
+                        if root.active-page == 5 : LibraryCatalogView {
+                            width: 100%;
+                            height: 100%;
+                            active-lib-pill: root.lib-pill;
+                            playlists: root.playlists;
+                            albums: root.all-albums;
+                            artists: root.artists;
+                            select-lib-pill(p) => { root.select-lib-category(p); }
+                            create-playlist(n) => { root.create-playlist(n); }
+                            delete-playlist(id) => { root.delete-playlist(id); }
+                            open-playlist(id) => { root.open-playlist(id); }
+                            open-album(id) => { root.open-album(id); }
+                            play-album(id) => { root.play-album(id); }
+                            open-artist(id) => { root.open-artist(id); }
+                        }
+
+                        if root.active-page == 6 : EqualizerExpandedView {
+                            width: 100%;
+                            height: 100%;
+                            eq-enabled <=> root.eq-enabled;
+                            eq-preamp <=> root.eq-preamp;
+                            eq-bands <=> root.eq-bands;
+                            eq-presets: root.eq-presets;
+                            active-preset-id: root.active-preset-id;
+                            eq-toggled(v) => { root.eq-toggled(v); }
+                            eq-reset => { root.eq-reset(); }
+                            eq-preset-selected(id) => { root.eq-preset-selected(id); }
+                            eq-preamp-changed(v) => { root.eq-preamp-changed(v); }
+                            eq-band-changed(i, v) => { root.eq-band-changed(i, v); }
+                            save-custom-preset(n) => { root.save-custom-eq-preset(n); }
+                            delete-custom-preset(id) => { root.delete-custom-eq-preset(id); }
+                        }
+
+                        if root.active-page == 7 : SettingsView {
+                            width: 100%;
+                            height: 100%;
+                            server-url <=> root.server-url;
+                            username <=> root.username;
+                            password <=> root.password;
+                            accept-invalid-certs <=> root.accept-invalid-certs;
+                            conn-feedback: root.login-status;
+                            stream-quality-idx <=> root.stream-quality-idx;
+                            cache-limit-mb <=> root.cache-limit-mb;
+                            crossfade-secs <=> root.crossfade-secs;
+                            prefetch-enabled <=> root.prefetch-enabled;
+                            wifi-only <=> root.wifi-only;
+                            storage-info: root.storage-summary;
+                            test-server => { root.test-connection(); }
+                            save-server => { root.save-and-connect(); }
+                            logout => { root.logout(); }
+                            save-audio-prefs => { root.save-settings(); }
+                            clear-cache => { root.clear-cache(); }
+                            open-eq => {
+                                root.top-section-title = Theme.italian ? "Equalizzatore" : "Equalizer";
+                                root.active-page = 6;
+                            }
+                        }
+                    }
+                }
+
+                // 320px Collapsible Contextual Right Drawer (`DESIGN.md` line 171)
+                if root.drawer-open : RightDrawer320 {
+                    active-tab <=> root.drawer-tab;
+                    queue-tracks: root.queue-tracks;
+                    current-queue-index: root.current-queue-index;
+                    lyric-lines: root.lyric-lines;
+                    eq-enabled <=> root.eq-enabled;
+                    eq-preamp <=> root.eq-preamp;
+                    eq-bands <=> root.eq-bands;
+                    eq-presets: root.eq-presets;
+                    active-preset-id: root.active-preset-id;
+                    close-drawer => { root.drawer-open = false; }
+                    jump-to-queue-index(i) => { root.jump-queue(i); }
+                    move-queue-item(i, d) => { root.move-queue(i, d); }
+                    remove-queue-item(i) => { root.remove-queue(i); }
+                    expand-eq-view => {
+                        root.top-section-title = Theme.italian ? "Equalizzatore 10 Bande" : "10-Band Equalizer";
+                        root.active-page = 6;
+                    }
+                    eq-toggled(v) => { root.eq-toggled(v); }
+                    eq-reset => { root.eq-reset(); }
+                    eq-preset-selected(id) => { root.eq-preset-selected(id); }
+                    eq-preamp-changed(v) => { root.eq-preamp-changed(v); }
+                    eq-band-changed(i, v) => { root.eq-band-changed(i, v); }
+                }
+            }
+
+            // Persistent Bottom Playback Bar
+            BottomPlayerBar {
+                current-track: root.current-track;
+                has-track: root.has-track;
+                is-playing: root.is-playing;
+                shuffle-on: root.shuffle-on;
+                repeat-mode: root.repeat-mode;
+                progress: root.playback-progress;
+                elapsed-text: root.elapsed-text;
+                duration-text: root.duration-text;
+                volume: root.volume;
+                muted: root.muted;
+                drawer-open: root.drawer-open;
+                drawer-tab: root.drawer-tab;
+                play-pause => { root.play-pause(); }
+                prev-track => { root.prev-track(); }
+                next-track => { root.next-track(); }
+                toggle-shuffle => { root.toggle-shuffle(); }
+                cycle-repeat => { root.cycle-repeat(); }
+                seek-ratio(r) => { root.seek-ratio(r); }
+                volume-changed(v) => { root.volume-changed(v); }
+                toggle-mute => { root.toggle-mute(); }
+                toggle-current-star => {
+                    if (root.has-track) {
+                        root.toggle-track-star(root.current-track.id, !root.current-track.starred);
+                    }
+                }
+                open-drawer-tab(t) => {
+                    if (root.drawer-open && root.drawer-tab == t) {
+                        root.drawer-open = false;
+                    } else {
+                        root.drawer-tab = t;
+                        root.drawer-open = true;
+                    }
+                }
+            }
+        }
+    }
+}

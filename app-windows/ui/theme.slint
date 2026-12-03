@@ -1,0 +1,132 @@
+export struct UiTrack {
+    id: string,
+    title: string,
+    artist: string,
+    artist-id: string,
+    album: string,
+    album-id: string,
+    duration-str: string,
+    duration-secs: int,
+    badge: string,
+    starred: bool,
+    is-local: bool,
+    cover-image: image,
+    has-cover: bool,
+}
+
+export struct UiAlbum {
+    id: string,
+    name: string,
+    artist: string,
+    year-str: string,
+    song-count: int,
+    badge: string,
+    cover-image: image,
+    has-cover: bool,
+}
+
+export struct UiArtist {
+    id: string,
+    name: string,
+    album-count: int,
+    initial: string,
+}
+
+export struct UiPlaylist {
+    id: string,
+    name: string,
+    song-count: int,
+    duration-str: string,
+}
+
+export struct UiGenre {
+    name: string,
+    song-count: int,
+    album-count: int,
+    color-index: int,
+}
+
+export struct UiDownload {
+    track-id: string,
+    title: string,
+    artist: string,
+    group-name: string,
+    status-text: string,
+    status-code: int, // 0=Queued, 1=Downloading, 2=Paused, 3=Completed, 4=Failed
+    progress-ratio: float,
+    size-text: string,
+}
+
+export struct UiWishlist {
+    id: int,
+    title: string,
+    artist: string,
+    kind: string,
+    available: bool,
+    matched-track-id: string,
+    matched-album-id: string,
+    badge: string,
+}
+
+export struct UiLyricLine {
+    text: string,
+    active: bool,
+}
+
+export struct UiEqPreset {
+    id: string,
+    name: string,
+    is-builtin: bool,
+}
+
+/// Cyber-Glass Audio Design System Tokens (DESIGN.md)
+/// Supports dynamic switching between "Cyber-Glass" (#131317) and "OLED Pure Dark" (#08070D).
+export global Theme {
+    in-out property <bool> oled-mode: false;
+    in-out property <bool> italian: true;
+
+    // Surfaces
+    out property <color> canvas: oled-mode ? #000000 : #0e0e12;
+    out property <color> surface: oled-mode ? #08070d : #131317;
+    out property <color> surface-low: oled-mode ? #0e0d14 : #1b1b1f;
+    out property <color> surface-container: oled-mode ? #14131c : #1f1f24;
+    out property <color> surface-high: oled-mode ? #1d1b27 : #2a292e;
+    out property <color> surface-highest: oled-mode ? #282634 : #353439;
+    out property <color> surface-bright: #39393d;
+
+    // Glass strokes & translucent fills
+    out property <color> glass-panel-bg: oled-mode ? #0d0c14eb : #1b1b1fe0;
+    out property <color> glass-card-bg: oled-mode ? #161521cc : #1f1f24bf;
+    out property <color> glass-hover-bg: #ffffff12;
+    out property <color> glass-stroke: #ffffff1a;
+    out property <color> glass-stroke-strong: #9d4edd66;
+
+    // Chromatic Accents (invariant across Cyber-Glass and OLED Pure Dark)
+    out property <color> primary: #e0b6ff;
+    out property <color> on-primary: #2e004e;
+    out property <color> primary-container: #9d4edd;
+    out property <color> on-primary-container: #fffdff;
+    out property <color> secondary: #dbb8ff;
+    out property <color> secondary-container: #6807ba;
+    out property <color> tertiary: #00dfc1;
+    out property <color> tertiary-container: #008471;
+    out property <color> error: #ffb4ab;
+    out property <color> error-container: #93000a;
+
+    // Text & Outlines
+    out property <color> on-surface: #e4e1e7;
+    out property <color> on-surface-variant: #d0c2d5;
+    out property <color> outline: #998d9e;
+    out property <color> outline-variant: #4d4353;
+
+    // Gradients & Glows
+    out property <brush> primary-gradient: @linear-gradient(135deg, #9d4edd 0%, #6807ba 100%);
+    out property <brush> scrubber-gradient: @linear-gradient(90deg, #6807ba 0%, #9d4edd 50%, #e0b6ff 100%);
+    out property <brush> cache-gradient: @linear-gradient(90deg, #e0b6ff 0%, #00dfc1 100%);
+    out property <color> neon-glow: #9d4edd66;
+
+    // Fonts
+    out property <string> font-display: "Plus Jakarta Sans";
+    out property <string> font-body: "Inter";
+    out property <string> font-icon: "Material Symbols Outlined";
+}

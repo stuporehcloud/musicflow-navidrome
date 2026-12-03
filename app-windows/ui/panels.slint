@@ -1,0 +1,1114 @@
+import { ListView } from "std-widgets.slint";
+import { Theme, UiTrack, UiPlaylist, UiArtist, UiAlbum, UiLyricLine, UiEqPreset } from "theme.slint";
+import { MatIcon, GlassPanel, IconCircleButton, FilterChip, QualityBadge, CyberInput, CyberSwitch, HorizontalBarSlider, VerticalEqSlider, SecondaryGlassButton } from "widgets.slint";
+
+component NavSidebarItem inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> selected: false;
+    in property <string> badge-count: "";
+    callback clicked();
+
+    height: 42px;
+    border-radius: 14px;
+    background: root.selected ? Theme.primary-container :
+                (touch.has-hover ? #2a292e99 : transparent);
+    drop-shadow-blur: root.selected ? 16px : 0px;
+    drop-shadow-color: root.selected ? #9d4edd59 : #00000000;
+
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 14px;
+        spacing: 12px;
+
+        MatIcon {
+            icon: root.icon;
+            icon-size: 20px;
+            icon-color: root.selected ? Theme.on-primary-container :
+                        (touch.has-hover ? Theme.on-surface : Theme.on-surface-variant);
+            width: 22px;
+        }
+
+        Text {
+            text: root.label;
+            font-family: Theme.font-body;
+            font-size: 13.5px;
+            font-weight: root.selected ? 700 : 600;
+            color: root.selected ? Theme.on-primary-container :
+                   (touch.has-hover ? Theme.on-surface : Theme.on-surface-variant);
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+
+        if root.badge-count != "" : Rectangle {
+            y: (parent.height - 20px) / 2;
+            height: 20px;
+            min-width: 24px;
+            border-radius: 10px;
+            background: root.selected ? #ffffff30 : Theme.surface-highest;
+            HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 6px;
+                Text {
+                    text: root.badge-count;
+                    font-family: Theme.font-body;
+                    font-size: 10px;
+                    font-weight: 700;
+                    color: root.selected ? Theme.on-primary-container : Theme.on-surface-variant;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component LeftSidebar inherits VerticalLayout {
+    in property <int> active-nav: 0; // 0=Home, 1=Search, 2=History, 3=Wishlist, 4=Downloads
+    in property <int> sidebar-filter: 0; // 0=All, 1=Playlists, 2=Artists, 3=Albums
+    in-out property <string> lib-search: "";
+    in property <int> favorites-count: 0;
+    in property <int> wishlist-count: 0;
+    in property <int> downloads-count: 0;
+    in property <[UiPlaylist]> playlists: [];
+    in property <[UiArtist]> artists: [];
+
+    callback navigate(int);
+    callback set-sidebar-filter(int);
+    callback lib-search-edited(string);
+    callback open-favorites();
+    callback open-playlist(string);
+    callback open-artist(string);
+    callback create-playlist-clicked();
+
+    width: 300px;
+    spacing: 12px;
+
+    // 1. Top Navigation Glass Panel (`DESIGN.md` unified shell)
+    GlassPanel {
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+
+            HorizontalLayout {
+                padding-left: 4px;
+                padding-bottom: 4px;
+                spacing: 10px;
+                alignment: start;
+
+                Rectangle {
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 16px;
+                    background: #9d4edd4d;
+                    drop-shadow-blur: 12px;
+                    drop-shadow-color: #9d4edd80;
+                    MatIcon {
+                        icon: "graphic_eq";
+                        icon-size: 18px;
+                        icon-color: Theme.primary;
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 1px;
+                    Text {
+                        text: "MusicFlow";
+                        font-family: Theme.font-display;
+                        font-size: 18px;
+                        font-weight: 700;
+                        color: Theme.on-surface;
+                    }
+                    Text {
+                        text: "SPATIAL STUDIO";
+                        font-family: Theme.font-body;
+                        font-size: 9.5px;
+                        font-weight: 700;
+                        letter-spacing: 0.8px;
+                        color: Theme.primary;
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: 4px;
+                NavSidebarItem {
+                    icon: "home";
+                    label: Theme.italian ? "Home" : "Home";
+                    selected: root.active-nav == 0;
+                    clicked => { root.navigate(0); }
+                }
+                NavSidebarItem {
+                    icon: "search";
+                    label: Theme.italian ? "Cerca" : "Search";
+                    selected: root.active-nav == 1;
+                    clicked => { root.navigate(1); }
+                }
+                NavSidebarItem {
+                    icon: "history";
+                    label: Theme.italian ? "Cronologia" : "History";
+                    selected: root.active-nav == 2;
+                    clicked => { root.navigate(2); }
+                }
+                NavSidebarItem {
+                    icon: "bookmark";
+                    label: Theme.italian ? "Desiderati" : "Wishlist";
+                    selected: root.active-nav == 3;
+                    badge-count: root.wishlist-count > 0 ? "\{root.wishlist-count}" : "";
+                    clicked => { root.navigate(3); }
+                }
+                NavSidebarItem {
+                    icon: "download";
+                    label: Theme.italian ? "Download" : "Downloads";
+                    selected: root.active-nav == 4;
+                    badge-count: root.downloads-count > 0 ? "\{root.downloads-count}" : "";
+                    clicked => { root.navigate(4); }
+                }
+            }
+        }
+    }
+
+    // 2. Bottom Library Glass Panel ("La tua libreria")
+    GlassPanel {
+        vertical-stretch: 1;
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+
+            HorizontalLayout {
+                alignment: space-between;
+                HorizontalLayout {
+                    spacing: 8px;
+                    MatIcon {
+                        icon: "library_music";
+                        icon-size: 20px;
+                        icon-color: Theme.primary;
+                    }
+                    Text {
+                        text: Theme.italian ? "La tua libreria" : "Your Library";
+                        font-family: Theme.font-display;
+                        font-size: 16px;
+                        font-weight: 700;
+                        color: Theme.on-surface;
+                        vertical-alignment: center;
+                    }
+                }
+                IconCircleButton {
+                    size: 30px;
+                    icon-size: 18px;
+                    icon: "add";
+                    clicked => { root.create-playlist-clicked(); }
+                }
+            }
+
+            // Filter Pills
+            HorizontalLayout {
+                spacing: 6px;
+                FilterChip {
+                    label: Theme.italian ? "Tutte" : "All";
+                    selected: root.sidebar-filter == 0;
+                    clicked => { root.set-sidebar-filter(0); }
+                }
+                FilterChip {
+                    label: "Playlist";
+                    selected: root.sidebar-filter == 1;
+                    clicked => { root.set-sidebar-filter(1); }
+                }
+                FilterChip {
+                    label: Theme.italian ? "Artisti" : "Artists";
+                    selected: root.sidebar-filter == 2;
+                    clicked => { root.set-sidebar-filter(2); }
+                }
+            }
+
+            CyberInput {
+                placeholder: Theme.italian ? "Cerca nella libreria..." : "Filter library...";
+                leading-icon: "search";
+                text <=> root.lib-search;
+                edited(v) => { root.lib-search-edited(v); }
+            }
+
+            // Pinned "Brani preferiti" Card
+            Rectangle {
+                height: 56px;
+                border-radius: 14px;
+                background: fav-touch.has-hover ? Theme.surface-high : #9d4edd1a;
+                border-width: 1px;
+                border-color: #9d4edd40;
+
+                fav-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.open-favorites(); }
+                }
+
+                HorizontalLayout {
+                    padding: 8px;
+                    spacing: 10px;
+
+                    Rectangle {
+                        width: 40px;
+                        height: 40px;
+                        border-radius: 10px;
+                        background: Theme.primary-gradient;
+                        MatIcon {
+                            icon: "favorite";
+                            icon-size: 20px;
+                            icon-color: Theme.on-primary-container;
+                        }
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        horizontal-stretch: 1;
+                        Text {
+                            text: Theme.italian ? "Brani preferiti" : "Liked Songs";
+                            font-family: Theme.font-body;
+                            font-size: 13px;
+                            font-weight: 600;
+                            color: Theme.on-surface;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: "Playlist • \{root.favorites-count} " + (Theme.italian ? "brani" : "tracks");
+                            font-family: Theme.font-body;
+                            font-size: 11px;
+                            color: Theme.on-surface-variant;
+                            overflow: elide;
+                        }
+                    }
+                }
+            }
+
+            // Virtualized Library Items List
+            if root.sidebar-filter == 0 || root.sidebar-filter == 1 : ListView {
+                vertical-stretch: 1;
+                for pl in root.playlists : Rectangle {
+                    height: 50px;
+                    border-radius: 12px;
+                    background: pl-t.has-hover ? Theme.surface-high : transparent;
+
+                    pl-t := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.open-playlist(pl.id); }
+                    }
+
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 8px;
+                        spacing: 10px;
+
+                        Rectangle {
+                            y: 6px;
+                            width: 38px;
+                            height: 38px;
+                            border-radius: 10px;
+                            background: Theme.surface-highest;
+                            MatIcon {
+                                icon: "queue_music";
+                                icon-size: 18px;
+                                icon-color: Theme.secondary;
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 1px;
+                            horizontal-stretch: 1;
+                            Text {
+                                text: pl.name;
+                                font-family: Theme.font-body;
+                                font-size: 13px;
+                                font-weight: 600;
+                                color: pl-t.has-hover ? Theme.primary : Theme.on-surface;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: "Playlist • \{pl.song-count} " + (Theme.italian ? "brani" : "tracks");
+                                font-family: Theme.font-body;
+                                font-size: 11px;
+                                color: Theme.on-surface-variant;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.sidebar-filter == 2 : ListView {
+                vertical-stretch: 1;
+                for ar in root.artists : Rectangle {
+                    height: 50px;
+                    border-radius: 12px;
+                    background: ar-t.has-hover ? Theme.surface-high : transparent;
+
+                    ar-t := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.open-artist(ar.id); }
+                    }
+
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 8px;
+                        spacing: 10px;
+
+                        Rectangle {
+                            y: 6px;
+                            width: 38px;
+                            height: 38px;
+                            border-radius: 19px;
+                            background: Theme.surface-highest;
+                            Text {
+                                text: ar.initial;
+                                font-family: Theme.font-display;
+                                font-size: 15px;
+                                font-weight: 700;
+                                color: Theme.secondary;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 1px;
+                            horizontal-stretch: 1;
+                            Text {
+                                text: ar.name;
+                                font-family: Theme.font-body;
+                                font-size: 13px;
+                                font-weight: 600;
+                                color: ar-t.has-hover ? Theme.primary : Theme.on-surface;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: (Theme.italian ? "Artista" : "Artist") + " • \{ar.album-count} Album";
+                                font-family: Theme.font-body;
+                                font-size: 11px;
+                                color: Theme.on-surface-variant;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component FloatingTopBar inherits GlassPanel {
+    in property <string> section-title: "Spatial Master Canvas";
+    in property <bool> is-online: true;
+    in property <string> username: "Utente";
+    in-out property <string> quick-query: "";
+
+    callback nav-back();
+    callback nav-forward();
+    callback quick-search-submitted(string);
+    callback open-settings();
+    callback toggle-online-simulation();
+
+    height: 60px;
+    radius: 18px;
+
+    public function focus-quick-search() {
+        omni-input.focus-input();
+    }
+
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        spacing: 14px;
+        alignment: space-between;
+
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+
+            HorizontalLayout {
+                spacing: 6px;
+                IconCircleButton {
+                    y: (parent.height - 32px) / 2;
+                    size: 32px;
+                    icon-size: 18px;
+                    icon: "chevron_left";
+                    clicked => { root.nav-back(); }
+                }
+                IconCircleButton {
+                    y: (parent.height - 32px) / 2;
+                    size: 32px;
+                    icon-size: 18px;
+                    icon: "chevron_right";
+                    clicked => { root.nav-forward(); }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 6px;
+                Text {
+                    text: "Studio";
+                    font-family: Theme.font-body;
+                    font-size: 12.5px;
+                    color: Theme.on-surface-variant;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: "/";
+                    font-family: Theme.font-body;
+                    font-size: 12.5px;
+                    color: Theme.outline-variant;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: root.section-title;
+                    font-family: Theme.font-body;
+                    font-size: 13px;
+                    font-weight: 700;
+                    color: Theme.on-surface;
+                    vertical-alignment: center;
+                }
+            }
+
+            omni-input := CyberInput {
+                y: (parent.height - 36px) / 2;
+                width: 260px;
+                height: 36px;
+                placeholder: Theme.italian ? "Ricerca rapida (Ctrl+K)..." : "Quick search (Ctrl+K)...";
+                leading-icon: "search";
+                text <=> root.quick-query;
+                accepted(q) => { root.quick-search-submitted(q); }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: end;
+
+            // Online / Offline Status Pill (clickable to test offline mode simulation!)
+            Rectangle {
+                y: (parent.height - 30px) / 2;
+                height: 30px;
+                border-radius: 15px;
+                background: root.is-online ? #0084712e : #93000a4d;
+                border-width: 1px;
+                border-color: root.is-online ? #00dfc14d : #ffb4ab4d;
+
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 6px;
+                    alignment: center;
+
+                    Rectangle {
+                        y: (parent.height - 7px) / 2;
+                        width: 7px;
+                        height: 7px;
+                        border-radius: 3.5px;
+                        background: root.is-online ? Theme.tertiary : Theme.error;
+                    }
+                    Text {
+                        text: root.is-online ? "Online • Hi-Res" : (Theme.italian ? "Modalità Offline" : "Offline Mode");
+                        font-family: Theme.font-body;
+                        font-size: 11px;
+                        font-weight: 700;
+                        color: root.is-online ? Theme.tertiary : Theme.error;
+                        vertical-alignment: center;
+                    }
+                }
+
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.toggle-online-simulation(); }
+                }
+            }
+
+            IconCircleButton {
+                y: (parent.height - 34px) / 2;
+                size: 34px;
+                icon-size: 18px;
+                icon: "settings";
+                clicked => { root.open-settings(); }
+            }
+
+            Rectangle {
+                y: (parent.height - 34px) / 2;
+                width: 34px;
+                height: 34px;
+                border-radius: 17px;
+                background: Theme.primary;
+                MatIcon {
+                    icon: "person";
+                    icon-size: 18px;
+                    icon-color: Theme.on-primary;
+                }
+            }
+        }
+    }
+}
+
+/// 320px Collapsible Contextual Right Drawer (`DESIGN.md` line 171 + User Point 2):
+/// 3 tabs: Coda (Queue), Testi (Lyrics), Equalizzatore (with "Espandi" button to open full central EQ view).
+export component RightDrawer320 inherits GlassPanel {
+    in-out property <int> active-tab: 0; // 0=Queue, 1=Lyrics, 2=EQ
+    in property <[UiTrack]> queue-tracks: [];
+    in property <int> current-queue-index: -1;
+    in property <[UiLyricLine]> lyric-lines: [];
+    in property <string> lyrics-plain: "";
+
+    // Equalizer properties
+    in-out property <bool> eq-enabled: false;
+    in-out property <float> eq-preamp: 0.0;
+    in-out property <[float]> eq-bands: [0,0,0,0,0,0,0,0,0,0];
+    in property <[UiEqPreset]> eq-presets: [];
+    in property <string> active-preset-id: "flat";
+
+    callback close-drawer();
+    callback jump-to-queue-index(int);
+    callback move-queue-item(int, int); // (index, delta: -1 or +1)
+    callback remove-queue-item(int);
+    callback expand-eq-view();
+    callback eq-toggled(bool);
+    callback eq-reset();
+    callback eq-preset-selected(string);
+    callback eq-preamp-changed(float);
+    callback eq-band-changed(int, float);
+
+    width: 320px;
+    radius: 20px;
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 12px;
+
+        // Top 3-tab Switcher + Close button
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: space-between;
+
+            HorizontalLayout {
+                spacing: 4px;
+                horizontal-stretch: 1;
+                FilterChip {
+                    label: Theme.italian ? "Coda" : "Queue";
+                    selected: root.active-tab == 0;
+                    clicked => { root.active-tab = 0; }
+                }
+                FilterChip {
+                    label: Theme.italian ? "Testi" : "Lyrics";
+                    selected: root.active-tab == 1;
+                    clicked => { root.active-tab = 1; }
+                }
+                FilterChip {
+                    label: "EQ";
+                    selected: root.active-tab == 2;
+                    clicked => { root.active-tab = 2; }
+                }
+            }
+
+            IconCircleButton {
+                size: 30px;
+                icon-size: 16px;
+                icon: "close";
+                clicked => { root.close-drawer(); }
+            }
+        }
+
+        // TAB 0: REORDERABLE PLAYBACK QUEUE + PREFETCH INDICATORS
+        if root.active-tab == 0 : VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 8px;
+
+            Text {
+                text: (Theme.italian ? "Coda di riproduzione (" : "Playback Queue (") + root.queue-tracks.length + ")";
+                font-family: Theme.font-body;
+                font-size: 11.5px;
+                font-weight: 700;
+                color: Theme.outline;
+            }
+
+            ListView {
+                vertical-stretch: 1;
+                for qt[idx] in root.queue-tracks : Rectangle {
+                    height: 54px;
+                    border-radius: 10px;
+                    background: idx == root.current-queue-index ? #9d4edd28 :
+                                (qt-touch.has-hover ? Theme.surface-high : transparent);
+
+                    qt-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        double-clicked => { root.jump-to-queue-index(idx); }
+                    }
+
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 6px;
+                        spacing: 8px;
+
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+
+                            HorizontalLayout {
+                                spacing: 5px;
+                                if idx == root.current-queue-index : MatIcon {
+                                    icon: "play_arrow";
+                                    icon-size: 15px;
+                                    icon-color: Theme.primary;
+                                    width: 15px;
+                                }
+                                Text {
+                                    text: qt.title;
+                                    font-family: Theme.font-body;
+                                    font-size: 12.5px;
+                                    font-weight: idx == root.current-queue-index ? 700 : 600;
+                                    color: idx == root.current-queue-index ? Theme.primary : Theme.on-surface;
+                                    overflow: elide;
+                                }
+                                if qt.is-local : MatIcon {
+                                    icon: "offline_pin";
+                                    icon-size: 13px;
+                                    icon-color: Theme.tertiary;
+                                    width: 14px;
+                                }
+                            }
+                            Text {
+                                text: qt.artist;
+                                font-family: Theme.font-body;
+                                font-size: 11px;
+                                color: Theme.on-surface-variant;
+                                overflow: elide;
+                            }
+                        }
+
+                        // Reorder Up / Down / Remove controls
+                        HorizontalLayout {
+                            spacing: 2px;
+                            alignment: center;
+                            IconCircleButton {
+                                y: (parent.height - 24px) / 2;
+                                size: 24px;
+                                icon-size: 14px;
+                                icon: "keyboard_arrow_up";
+                                clicked => { root.move-queue-item(idx, -1); }
+                            }
+                            IconCircleButton {
+                                y: (parent.height - 24px) / 2;
+                                size: 24px;
+                                icon-size: 14px;
+                                icon: "keyboard_arrow_down";
+                                clicked => { root.move-queue-item(idx, 1); }
+                            }
+                            IconCircleButton {
+                                y: (parent.height - 24px) / 2;
+                                size: 24px;
+                                icon-size: 14px;
+                                icon: "close";
+                                clicked => { root.remove-queue-item(idx); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // TAB 1: SYNCED / PLAIN LYRICS
+        if root.active-tab == 1 : VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 8px;
+
+            if root.lyric-lines.length == 0 : VerticalLayout {
+                alignment: center;
+                spacing: 8px;
+                MatIcon {
+                    icon: "lyrics";
+                    icon-size: 36px;
+                    icon-color: Theme.outline;
+                }
+                Text {
+                    text: Theme.italian ? "Nessun testo disponibile per questo brano" : "No lyrics available for this track";
+                    font-family: Theme.font-body;
+                    font-size: 12.5px;
+                    color: Theme.on-surface-variant;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+
+            if root.lyric-lines.length > 0 : ListView {
+                vertical-stretch: 1;
+                for line in root.lyric-lines : Rectangle {
+                    min-height: 32px;
+                    VerticalLayout {
+                        padding-top: 6px;
+                        padding-bottom: 6px;
+                        padding-left: 6px;
+                        padding-right: 6px;
+                        Text {
+                            text: line.text;
+                            font-family: Theme.font-display;
+                            font-size: line.active ? 15px : 13px;
+                            font-weight: line.active ? 700 : 500;
+                            color: line.active ? Theme.primary : Theme.on-surface-variant;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+        }
+
+        // TAB 2: COMPACT 10-BAND EQUALIZER + "ESPANDI" BUTTON
+        if root.active-tab == 2 : VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+
+            HorizontalLayout {
+                height: 38px;
+                vertical-stretch: 0;
+                alignment: space-between;
+                HorizontalLayout {
+                    spacing: 6px;
+                    CyberSwitch {
+                        y: (parent.height - 24px) / 2;
+                        checked <=> root.eq-enabled;
+                        toggled(v) => { root.eq-toggled(v); }
+                    }
+                    Text {
+                        text: root.eq-enabled ? "ON" : "OFF";
+                        font-family: Theme.font-body;
+                        font-size: 12px;
+                        font-weight: 700;
+                        color: root.eq-enabled ? Theme.tertiary : Theme.outline;
+                        vertical-alignment: center;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    SecondaryGlassButton {
+                        label: "Reset";
+                        clicked => { root.eq-reset(); }
+                    }
+                    SecondaryGlassButton {
+                        label: Theme.italian ? "Espandi" : "Expand";
+                        leading-icon: "open_in_full";
+                        accent-color: Theme.primary;
+                        clicked => { root.expand-eq-view(); }
+                    }
+                }
+            }
+
+            // Quick Preset Selector Row
+            if root.eq-presets.length > 0 : Flickable {
+                height: 34px;
+                vertical-stretch: 0;
+                content-width: root.eq-presets.length * 92px;
+                HorizontalLayout {
+                    spacing: 6px;
+                    for pr in root.eq-presets : FilterChip {
+                        label: pr.name;
+                        selected: pr.id == root.active-preset-id;
+                        clicked => { root.eq-preset-selected(pr.id); }
+                    }
+                }
+            }
+
+            // Preamp Horizontal Control
+            VerticalLayout {
+                height: 40px;
+                vertical-stretch: 0;
+                spacing: 4px;
+                HorizontalLayout {
+                    height: 16px;
+                    alignment: space-between;
+                    Text {
+                        text: "Preamp";
+                        font-family: Theme.font-body;
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: Theme.on-surface-variant;
+                    }
+                    Text {
+                        text: (root.eq-preamp >= 0.0 ? "+" : "") + (Math.round(root.eq-preamp * 10.0) / 10.0) + " dB";
+                        font-family: Theme.font-body;
+                        font-size: 11px;
+                        font-weight: 700;
+                        color: Theme.tertiary;
+                    }
+                }
+                HorizontalBarSlider {
+                    value: (root.eq-preamp + 12.0) / 24.0;
+                    changed(v) => {
+                        root.eq-preamp = Math.round((v * 24.0 - 12.0) * 2.0) / 2.0;
+                        root.eq-preamp-changed(root.eq-preamp);
+                    }
+                }
+            }
+
+            // 10 Compact Vertical Sliders (with Expand button above when spacious control is desired)
+            HorizontalLayout {
+                vertical-stretch: 1;
+                alignment: space-between;
+                for label[b-idx] in ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"] : VerticalEqSlider {
+                    vertical-stretch: 1;
+                    compact: true;
+                    enabled: root.eq-enabled;
+                    freq-label: label;
+                    gain-db: root.eq-bands[b-idx];
+                    changed(val) => { root.eq-band-changed(b-idx, val); }
+                }
+            }
+        }
+    }
+}
+
+/// Persistent Fixed Bottom Glass Playback Bar (`designdesktop` 80px dock)
+export component BottomPlayerBar inherits GlassPanel {
+    in property <UiTrack> current-track;
+    in property <bool> has-track: false;
+    in property <bool> is-playing: false;
+    in property <bool> shuffle-on: false;
+    in property <int> repeat-mode: 0; // 0=Off, 1=All, 2=One
+    in property <float> progress: 0.0;
+    in property <string> elapsed-text: "0:00";
+    in property <string> duration-text: "0:00";
+    in property <float> volume: 0.8;
+    in property <bool> muted: false;
+    in property <bool> drawer-open: false;
+    in property <int> drawer-tab: 0;
+
+    callback play-pause();
+    callback prev-track();
+    callback next-track();
+    callback toggle-shuffle();
+    callback cycle-repeat();
+    callback seek-ratio(float);
+    callback volume-changed(float);
+    callback toggle-mute();
+    callback toggle-current-star();
+    callback open-drawer-tab(int);
+
+    height: 82px;
+    radius: 20px;
+
+    HorizontalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        spacing: 20px;
+        alignment: space-between;
+
+        // 1. Left: Now Playing Info
+        HorizontalLayout {
+            width: 336px;
+            spacing: 12px;
+            alignment: start;
+
+            Rectangle {
+                y: (parent.height - 48px) / 2;
+                width: 48px;
+                height: 48px;
+                border-radius: 12px;
+                background: Theme.primary-gradient;
+                clip: true;
+
+                if root.has-track && root.current-track.has-cover : Image {
+                    width: 48px;
+                    height: 48px;
+                    image-fit: cover;
+                    source: root.current-track.cover-image;
+                }
+                if !root.has-track || !root.current-track.has-cover : MatIcon {
+                    icon: "music_note";
+                    icon-size: 24px;
+                    icon-color: Theme.on-primary-container;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                spacing: 3px;
+                horizontal-stretch: 1;
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    Text {
+                        text: root.has-track ? root.current-track.title : (Theme.italian ? "Nessun brano attivo" : "No track selected");
+                        font-family: Theme.font-body;
+                        font-size: 13.5px;
+                        font-weight: 700;
+                        color: Theme.on-surface;
+                        overflow: elide;
+                    }
+                    if root.has-track : QualityBadge {
+                        text-label: root.current-track.badge;
+                    }
+                    if root.has-track && root.current-track.is-local : MatIcon {
+                        icon: "offline_pin";
+                        icon-size: 14px;
+                        icon-color: Theme.tertiary;
+                        width: 15px;
+                    }
+                }
+                Text {
+                    text: root.has-track ? root.current-track.artist : "Navidrome Subsonic";
+                    font-family: Theme.font-body;
+                    font-size: 12px;
+                    color: Theme.on-surface-variant;
+                    overflow: elide;
+                }
+            }
+
+            if root.has-track : IconCircleButton {
+                y: (parent.height - 32px) / 2;
+                size: 32px;
+                icon-size: 18px;
+                icon: root.current-track.starred ? "favorite" : "favorite_border";
+                custom-icon-color: root.current-track.starred ? Theme.primary : Theme.on-surface-variant;
+                clicked => { root.toggle-current-star(); }
+            }
+        }
+
+        // 2. Center: Transport Controls + Scrubber
+        VerticalLayout {
+            horizontal-stretch: 1;
+            max-width: 620px;
+            alignment: center;
+            spacing: 4px;
+
+            HorizontalLayout {
+                alignment: center;
+                spacing: 18px;
+
+                IconCircleButton {
+                    y: (parent.height - 32px) / 2;
+                    size: 32px;
+                    icon-size: 18px;
+                    icon: "shuffle";
+                    active: root.shuffle-on;
+                    clicked => { root.toggle-shuffle(); }
+                }
+
+                IconCircleButton {
+                    y: (parent.height - 34px) / 2;
+                    size: 34px;
+                    icon-size: 21px;
+                    icon: "skip_previous";
+                    clicked => { root.prev-track(); }
+                }
+
+                IconCircleButton {
+                    size: 44px;
+                    icon-size: 24px;
+                    primary-fill: true;
+                    icon: root.is-playing ? "pause" : "play_arrow";
+                    clicked => { root.play-pause(); }
+                }
+
+                IconCircleButton {
+                    y: (parent.height - 34px) / 2;
+                    size: 34px;
+                    icon-size: 21px;
+                    icon: "skip_next";
+                    clicked => { root.next-track(); }
+                }
+
+                IconCircleButton {
+                    y: (parent.height - 32px) / 2;
+                    size: 32px;
+                    icon-size: 18px;
+                    icon: root.repeat-mode == 2 ? "repeat_one" : "repeat";
+                    active: root.repeat-mode != 0;
+                    clicked => { root.cycle-repeat(); }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 10px;
+                alignment: stretch;
+
+                Text {
+                    width: 38px;
+                    text: root.elapsed-text;
+                    font-family: Theme.font-body;
+                    font-size: 10.5px;
+                    font-weight: 700;
+                    color: Theme.on-surface-variant;
+                    horizontal-alignment: right;
+                    vertical-alignment: center;
+                }
+
+                HorizontalBarSlider {
+                    horizontal-stretch: 1;
+                    value: root.progress;
+                    changed(r) => { root.seek-ratio(r); }
+                }
+
+                Text {
+                    width: 38px;
+                    text: root.duration-text;
+                    font-family: Theme.font-body;
+                    font-size: 10.5px;
+                    font-weight: 700;
+                    color: Theme.on-surface-variant;
+                    horizontal-alignment: left;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        // 3. Right: Drawer Triggers (Queue, Lyrics, EQ) + Volume Slider
+        HorizontalLayout {
+            width: 280px;
+            spacing: 8px;
+            alignment: end;
+
+            IconCircleButton {
+                y: (parent.height - 34px) / 2;
+                size: 34px;
+                icon-size: 18px;
+                icon: "queue_music";
+                active: root.drawer-open && root.drawer-tab == 0;
+                clicked => { root.open-drawer-tab(0); }
+            }
+
+            IconCircleButton {
+                y: (parent.height - 34px) / 2;
+                size: 34px;
+                icon-size: 18px;
+                icon: "lyrics";
+                active: root.drawer-open && root.drawer-tab == 1;
+                clicked => { root.open-drawer-tab(1); }
+            }
+
+            IconCircleButton {
+                y: (parent.height - 34px) / 2;
+                size: 34px;
+                icon-size: 18px;
+                icon: "equalizer";
+                active: root.drawer-open && root.drawer-tab == 2;
+                clicked => { root.open-drawer-tab(2); }
+            }
+
+            IconCircleButton {
+                y: (parent.height - 32px) / 2;
+                size: 32px;
+                icon-size: 18px;
+                icon: root.muted || root.volume <= 0.01 ? "volume_off" : "volume_up";
+                clicked => { root.toggle-mute(); }
+            }
+
+            HorizontalBarSlider {
+                y: (parent.height - 18px) / 2;
+                width: 88px;
+                value: root.muted ? 0.0 : root.volume;
+                changed(v) => { root.volume-changed(v); }
+            }
+        }
+    }
+}

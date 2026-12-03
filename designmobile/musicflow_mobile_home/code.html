@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="it"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#131317;color:#e4e1e7;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-primary-fixed": "#2e004e", "secondary-fixed-dim": "#dbb8ff", "surface-dim": "#131317", "primary-fixed": "#f2daff", "surface-variant": "#353439", "on-tertiary-fixed-variant": "#005144", "primary-container": "#9d4edd", "tertiary-fixed": "#26fedc", "inverse-on-surface": "#303034", "surface": "#131317", "on-secondary-container": "#d0a6ff", "tertiary-container": "#008471", "outline-variant": "#4d4353", "on-secondary-fixed": "#2b0052", "surface-container-high": "#2a292e", "secondary-container": "#6807ba", "on-error": "#690005", "on-tertiary": "#00382f", "secondary-fixed": "#efdbff", "on-secondary": "#470083", "error": "#ffb4ab", "primary-fixed-dim": "#e0b6ff", "surface-bright": "#39393d", "surface-container-highest": "#353439", "on-primary-container": "#fffdff", "error-container": "#93000a", "on-error-container": "#ffdad6", "surface-container-low": "#1b1b1f", "surface-tint": "#e0b6ff", "surface-container-lowest": "#0e0e12", "on-surface-variant": "#d0c2d5", "tertiary": "#00dfc1", "on-tertiary-fixed": "#00201a", "surface-container": "#1f1f24", "on-primary-fixed-variant": "#6a0baa", "tertiary-fixed-dim": "#00dfc1", "outline": "#998d9e", "inverse-surface": "#e4e1e7", "on-primary": "#4c007d", "inverse-primary": "#8433c4", "background": "#131317", "primary": "#e0b6ff", "on-secondary-fixed-variant": "#6600b7", "on-background": "#e4e1e7", "secondary": "#dbb8ff", "on-surface": "#e4e1e7", "on-tertiary-container": "#f7fffb" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "margin": "2rem", "gutter": "1.5rem", "space-md": "1rem", "space-lg": "1.5rem", "margin-mobile": "1rem", "gutter-mobile": "0.75rem", "space-xs": "0.25rem", "space-xl": "2.5rem", "space-sm": "0.5rem" }, "fontFamily": { "headline-lg-mobile": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-lg": ["Inter"], "display-hero": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "label-md": ["Inter"], "headline-md": ["Plus Jakarta Sans"], "body-md": ["Inter"], "badge-mono": ["Inter"], "label-sm": ["Inter"], "body-sm": ["Inter"], "display-hero-mobile": ["Plus Jakarta Sans"] }, "fontSize": { "headline-lg-mobile": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}], "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}], "display-hero": ["56px", {"lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "800"}], "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}], "label-md": ["13px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600"}], "headline-md": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "badge-mono": ["10px", {"lineHeight": "12px", "letterSpacing": "0.08em", "fontWeight": "700"}], "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600"}], "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}], "display-hero-mobile": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "800"}] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen flex flex-col selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/75 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.25)]"><div class="h-16 px-gutter-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-full bg-primary-container/20 flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[20px]">graphic_eq</span></div><h1 class="font-headline-sm text-headline-sm tracking-tight text-on-surface truncate">Home</h1></div><div class="flex items-center gap-space-sm"><button aria-label="Notifiche" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined">notifications</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-40 px-gutter-mobile bg-surface"><div class="flex flex-col w-full space-y-space-lg select-none">
+<!-- Ambient Atmospheric Radiant Halation -->
+<div class="relative -mx-gutter-mobile px-gutter-mobile pt-space-xs pb-space-sm overflow-hidden">
+<div class="absolute -top-16 -left-12 w-64 h-64 bg-primary-container/20 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute -top-10 -right-8 w-48 h-48 bg-secondary-container/25 rounded-full blur-2xl pointer-events-none"></div>
+<!-- Header Greeting and Interactive Micro-Tags -->
+<div class="relative z-10 flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight">
+          Buonasera
+        </h2>
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high/80 backdrop-blur-md text-tertiary font-badge-mono text-badge-mono">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+            96kHz · 24bit
+          </span>
+</div>
+</div>
+<!-- Quick Mood Filter Chips -->
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-1">
+<button class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-primary-container to-secondary-container text-on-primary-container font-label-md text-label-md shadow-[0_0_12px_rgba(157,78,221,0.35)] shrink-0 transition-transform active:scale-95">
+          Tutti
+        </button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-high/60 backdrop-blur-md text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors">
+          Musica Trap
+        </button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-high/60 backdrop-blur-md text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors">
+          Workout
+        </button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-high/60 backdrop-blur-md text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors">
+          Podcast & Show
+        </button>
+</div>
+</div>
+</div>
+<!-- Primary Quick Access Dynamic Grid (2 Columns, Glassmorphic Cards) -->
+<section class="flex flex-col space-y-space-xs">
+<div class="grid grid-cols-2 gap-2.5">
+<!-- Item 1: Krusty Crack -->
+<div class="group flex items-center bg-surface-container/70 active:bg-surface-container-highest/80 backdrop-blur-xl rounded-DEFAULT overflow-hidden transition-all duration-200 hover:shadow-[0_4px_20px_rgba(0,0,0,0.4)] relative" role="button">
+<div class="w-14 h-14 shrink-0 overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" data-alt="Vibrant pirate captain with bicorne hat and exotic green parrot, oil painted ornate gold baroque frame portrait, bold vivid colors, cinematic studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbHyY6KvxHOGIo5QDJngYIgUkvmJ94uBIz6ycEwUEn2Ewqwn5jyLgsFEiLLpxEyozpPBG3tyC-q_CE8Svl6_m8ECgQhpEzdCCxoaTX51KKs5YQ33H3K5dKmyK6qMU9whVMSqRx-ae_zJyKzxaW35a4PN2zRneqzzuvxvWvBCtV3z-e2_MOcpYLC5G3a1UvdXZJikh8UKSzNwOMF1wlc3a9azTG20wEohWQaxktzkq2"/>
+<div class="absolute inset-0 bg-primary/10 mix-blend-overlay"></div>
+</div>
+<div class="flex-1 min-w-0 px-2.5 py-1">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate leading-tight">Krusty Crack</p>
+<span class="font-body-sm text-[10px] text-tertiary tracking-wider font-semibold">Cocaine Boyz</span>
+</div>
+</div>
+<!-- Item 2: BON TON -->
+<div class="group flex items-center bg-surface-container/70 active:bg-surface-container-highest/80 backdrop-blur-xl rounded-DEFAULT overflow-hidden transition-all duration-200 hover:shadow-[0_4px_20px_rgba(0,0,0,0.4)] relative" role="button">
+<div class="w-14 h-14 shrink-0 overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" data-alt="Two trap music artists performing on a wet reflective concert stadium stage, golden sparks dropping from ceiling, dramatic dark violet moody atmospheric backlighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuALa7IgTUzGnWMweMeY1-Xks3y0Lx6r9qD5Gz-jzknKwzj2CKUiYSZ_wg8LSPl4Y6T87cEM2zG6fdV5TvKOAgubNGv_eo6oEskR85YJwSdhCD1R97KNknch35ch6pDhtLSRFZn3fLk3DMM1aZK44R9JtjhnOo14LLhLXTh1aDVdUyhJ5avWF-TIFI3jY5nvQel7HD2Qz3Ib1OK1XzhlorokQKVrO5st4p9XW-GOUrkg"/>
+<div class="absolute inset-0 bg-primary/10 mix-blend-overlay"></div>
+</div>
+<div class="flex-1 min-w-0 px-2.5 py-1">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate leading-tight">BON TON</p>
+<span class="font-body-sm text-[10px] text-on-surface-variant truncate block">Lazza, Sfera</span>
+</div>
+</div>
+<!-- Item 3: Pensando a lei -->
+<div class="group flex items-center bg-surface-container/70 active:bg-surface-container-highest/80 backdrop-blur-xl rounded-DEFAULT overflow-hidden transition-all duration-200 hover:shadow-[0_4px_20px_rgba(0,0,0,0.4)] relative" role="button">
+<div class="w-14 h-14 shrink-0 overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" data-alt="Intimate couple silhouette in modern minimal loft apartment interior, moody desaturated shadows, warm ambient rim light, 35mm film grain style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwT6tcEhyFxB8qGYda4GYXTZZs5zRG2IrKm5HJSESV5UVzfIhX6AvVYK8OiFQY8hDXXxaQKMSewjJNG_04BTlu9Cql40gtu2V8SlbyASH5fDBEbZEgAi87SJCK7a3J48nsoJFMhS_BRpB2OZo9gMYn1WlHLA7mu303Z2ZQ0cA8QbmI0uXDd8imYiDMyt2TorBRKRePuT8e1iMkrqFPoJg_B_7lqYbueYMPP9av_abJ"/>
+<div class="absolute inset-0 bg-primary/10 mix-blend-overlay"></div>
+</div>
+<div class="flex-1 min-w-0 px-2.5 py-1">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate leading-tight">Pensando a lei</p>
+<span class="font-body-sm text-[10px] text-on-surface-variant truncate block">Single</span>
+</div>
+</div>
+<!-- Item 4: Latin Mama -->
+<div class="group flex items-center bg-surface-container/70 active:bg-surface-container-highest/80 backdrop-blur-xl rounded-DEFAULT overflow-hidden transition-all duration-200 hover:shadow-[0_4px_20px_rgba(0,0,0,0.4)] relative" role="button">
+<div class="w-14 h-14 shrink-0 overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" data-alt="Two streetwear urban fashion youth sitting on hood of vintage yellow sports car, sunny tropical city boulevard, hyper-saturated retro colors" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCI_SQYSCvg5DL5TMKNsfMIquIzW7tb4lQzYabmNvnVquSa0q-6doKHQDKHdO83GOYIQK3O-fwUj-iFPujq2gHbR2l5f2zIoyIP_gZ1PZnsQ01iVu_X3c1RugHOLBpI5AQ87TusvFYPr6qU5Z7Yf5vq1Yn7g4ujcXmNjTBUHY4f0j2JemKlcUxIRYAOJ67ap7tYZApXUtc4FPBLlYf3FV6tpZTBC1WuDb1dvI-6bu20"/>
+<div class="absolute inset-0 bg-primary/10 mix-blend-overlay"></div>
+</div>
+<div class="flex-1 min-w-0 px-2.5 py-1">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate leading-tight">Latin Mama</p>
+<span class="font-body-sm text-[10px] text-on-surface-variant truncate block">Club Mix</span>
+</div>
+</div>
+<!-- Item 5: Il Doc 3 -->
+<div class="group flex items-center bg-surface-container/70 active:bg-surface-container-highest/80 backdrop-blur-xl rounded-DEFAULT overflow-hidden transition-all duration-200 hover:shadow-[0_4px_20px_rgba(0,0,0,0.4)] relative" role="button">
+<div class="w-14 h-14 shrink-0 overflow-hidden relative bg-error-container">
+<img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" data-alt="Monochrome deep crimson red typographic street rap album art, textured grunge poster with distressed typography Il Doc 3, high contrast" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBl67Th3q86kCvYLMIexizkae6fLUOs0Vij1cZHmIJTkrMvCHGeIuAHA_6r1NkipONI8Fpsa67BbO3938o8Pyji-yJYS1hw3OIoZoZTzi-HGuZd8rGt6uSWU3DdggVG05w54kVfiLH80DEyr4xmc4USAQ_xNWi6A-E4-N72fSjj7PLfMBskwYipz2oVpuXSfdmg59pWZr7D6yexjs_vrHyEgUuFyAff1El6ZPET690A"/>
+<div class="absolute inset-0 bg-error/15 mix-blend-multiply"></div>
+</div>
+<div class="flex-1 min-w-0 px-2.5 py-1">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate leading-tight">Il Doc 3</p>
+<span class="font-body-sm text-[10px] text-on-surface-variant truncate block">Tony Effe</span>
+</div>
+</div>
+<!-- Item 6: Sfera Ebbasta -->
+<div class="group flex items-center bg-surface-container/70 active:bg-surface-container-highest/80 backdrop-blur-xl rounded-DEFAULT overflow-hidden transition-all duration-200 hover:shadow-[0_4px_20px_rgba(0,0,0,0.4)] relative" role="button">
+<div class="w-14 h-14 shrink-0 overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" data-alt="Male trap star in hooded blood-red puffer jacket standing under foggy industrial streetlamp, gothic metropolitan night backdrop, dark aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfUmIOZmVcsVClJmY1HZMLp9DwwiaV_k264Q3_7WaYJQXeMUghqKWWvua2PGvFhsBe6CHQEeiaZNZS1yL8kF7fopcL0YBUH2SAa6gL9rAT9bianNoqCDmI77bkF_brfLwshAqvdDz9pCqUJ1UY_80zcJ9HvKb3725phMI6_0-GoTHIoTPRxs041CBa7I5pcEZFFesmXW61HUrx2kYLPo_v_r8q-n7J2Agy1PqVz1vE"/>
+<div class="absolute inset-0 bg-primary/10 mix-blend-overlay"></div>
+</div>
+<div class="flex-1 min-w-0 px-2.5 py-1">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate leading-tight">Sfera Ebbasta</p>
+<span class="font-body-sm text-[10px] text-primary truncate block font-medium">Top Artist</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Daily Sonic Capsule / Moment of Delight -->
+<section class="relative overflow-hidden rounded-DEFAULT bg-gradient-to-r from-surface-container-high/90 via-surface-container/80 to-surface-container-low/90 backdrop-blur-xl p-space-md shadow-md">
+<div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-primary/10 blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between relative z-10">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center text-primary shadow-[0_0_12px_rgba(157,78,221,0.3)]">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">insights</span>
+</div>
+<div>
+<span class="font-badge-mono text-badge-mono uppercase text-tertiary tracking-wider block">Sessione Attiva</span>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Tendenza Acustica: Trap & Drill</p>
+</div>
+</div>
+<!-- Mini Visualizer Waveform -->
+<div class="flex items-end gap-1 h-5 px-1">
+<span class="w-1 bg-tertiary rounded-full animate-pulse h-3"></span>
+<span class="w-1 bg-primary rounded-full animate-pulse h-5" style="animation-delay: 150ms;"></span>
+<span class="w-1 bg-secondary rounded-full animate-pulse h-2" style="animation-delay: 300ms;"></span>
+<span class="w-1 bg-primary-container rounded-full animate-pulse h-4" style="animation-delay: 75ms;"></span>
+</div>
+</div>
+</section>
+<!-- Continua ad ascoltare (Continue Listening) Carousel -->
+<section class="flex flex-col space-y-space-sm">
+<div class="flex items-baseline justify-between">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Continua ad ascoltare</h3>
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+</div>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors tracking-wide">
+        Mostra tutto
+      </button>
+</div>
+<!-- Cards Row -->
+<div class="grid grid-cols-2 gap-3.5">
+<!-- Card 1: Soldi Puliti -->
+<div class="group flex flex-col space-y-2 bg-surface-container/60 hover:bg-surface-container-high/70 backdrop-blur-md rounded-DEFAULT p-2.5 transition-all duration-300">
+<div class="relative w-full aspect-square rounded-space-sm overflow-hidden bg-surface-variant shadow-[0_8px_20px_rgba(0,0,0,0.5)]">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Young music artist wearing luxury diamond chain leaning forward as euro banknotes rain down from an umbrella, cinematic moody studio photography, high contrast lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9NtkgVOBSUahWnc5-cxGUDWEeqjJ1PEVB-L2-6jh5Hp3tLW7WUjt1q8Cb5_NZMT_EOBYpHL2oPC2NbRBrZQYT0qIbRjAV6FXcf34if4qfSRtC5c3pg-gzMhw91IYBKKBRuqbuwzghJ_laiD__DS4xG21DyY9t2fU-iaOW2bYjvIUmjCkvTt9RSDoWJ6LZ4D0a8WdgGlTL8zw-W-w7hJnIAWvAUxvzRlg06tcsZn18"/>
+<!-- Quality Badge -->
+<div class="absolute top-2 left-2">
+<span class="font-badge-mono text-badge-mono px-1.5 py-0.5 rounded-sm bg-surface-container-lowest/80 backdrop-blur-md text-tertiary font-bold tracking-widest shadow-sm">
+              FLAC 24B
+            </span>
+</div>
+<!-- Ambient Quick Play Floating Node -->
+<button aria-label="Riproduci Soldi Puliti" class="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-[0_0_16px_rgba(157,78,221,0.6)] transform translate-y-1 group-hover:translate-y-0 active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex flex-col min-w-0">
+<p class="font-headline-sm text-[15px] leading-snug text-on-surface font-bold truncate">Soldi Puliti</p>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Shiva</span>
+<span class="text-outline-variant text-[10px]">•</span>
+<span class="font-label-sm text-[11px] text-tertiary">Riproduci</span>
+</div>
+</div>
+</div>
+<!-- Card 2: DUOMO -->
+<div class="group flex flex-col space-y-2 bg-surface-container/60 hover:bg-surface-container-high/70 backdrop-blur-md rounded-DEFAULT p-2.5 transition-all duration-300">
+<div class="relative w-full aspect-square rounded-space-sm overflow-hidden bg-surface-variant shadow-[0_8px_20px_rgba(0,0,0,0.5)]">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Dramatic black and white photograph of an Italian rapper in oversized baseball cap posed before an imposing stylized monogram backdrop, high fashion drill aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwR3_NrLwp41Czkelkfzv_FUJE4sZPlovEhHB1AyuDMEndX9HA-4cGsOItl9kT388EVvToLzZOPPXO_g_mdARNawU8FlZPL-KK2_TClxAkTU6oyhj4VAVVDU_e0wyY09Bqax904ZJLl88tL7-ihmM-ANiac6dE0rQORjLQSBYMDvqcNxx2RfeNwHp10DzJAFVBjZQeopw3xEEA8XZ_tbWy6zwtERDEQ5YCNJMzWis9"/>
+<!-- Quality Badge -->
+<div class="absolute top-2 left-2">
+<span class="font-badge-mono text-badge-mono px-1.5 py-0.5 rounded-sm bg-surface-container-lowest/80 backdrop-blur-md text-on-surface font-bold tracking-widest shadow-sm">
+              DOLBY
+            </span>
+</div>
+<!-- Ambient Quick Play Floating Node -->
+<button aria-label="Riproduci DUOMO" class="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-[0_0_16px_rgba(157,78,221,0.6)] transform translate-y-1 group-hover:translate-y-0 active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex flex-col min-w-0">
+<p class="font-headline-sm text-[15px] leading-snug text-on-surface font-bold truncate">DUOMO</p>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Rondodasosa</span>
+<span class="text-outline-variant text-[10px]">•</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Album</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Ascoltati di recente (Recently Played) Section -->
+<section class="flex flex-col space-y-space-sm">
+<div class="flex items-baseline justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Ascoltati di recente</h3>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors tracking-wide">
+        Mostra tutto
+      </button>
+</div>
+<!-- 2-Column Album Tile Display with Quick Purple Play Trigger -->
+<div class="grid grid-cols-2 gap-3.5">
+<!-- Krusty Crack Large -->
+<div class="group flex flex-col space-y-2 bg-surface-container/60 hover:bg-surface-container-high/70 backdrop-blur-md rounded-DEFAULT p-2.5 transition-all duration-300">
+<div class="relative w-full aspect-square rounded-space-sm overflow-hidden bg-surface-variant shadow-[0_8px_20px_rgba(0,0,0,0.5)]">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Satirical pirate captain oil painting with a feathered tricorne hat and bright tropical parrot on shoulder set inside a bright gilded gold frame on vivid yellow backdrop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCI5rkHgHN6AeTx7UpH6af7MgCd7NA82EX_WbBUaD7sEKqFGYbYOHRA_yG5YM55L3VAN89A_XgJ_34-At3ySN1ys_fVo4eoGmfoMShE3HYNXlFULFMIXNCRnX11w6_5fxXjr8yjp9gJkWOMPMkbYF5jMcychtb7nYAptJEd2yAlnK4istYXKTMJXg6XLOKmIEqplf-C_EvydrkxvAuanuDQr2_OR0vN4-fdIFJ24y13"/>
+<!-- Neon Purple Play Button matching screenshot design -->
+<button aria-label="Riproduci Krusty Crack" class="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-gradient-to-tr from-secondary-container via-primary-container to-primary text-on-primary-container flex items-center justify-center shadow-[0_0_18px_rgba(157,78,221,0.6)] active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex flex-col min-w-0">
+<p class="font-headline-sm text-[15px] leading-snug text-on-surface font-bold truncate">Krusty Crack</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-0.5">Cocaine Boyz, Gvnball</p>
+</div>
+</div>
+<!-- BON TON Large -->
+<div class="group flex flex-col space-y-2 bg-surface-container/60 hover:bg-surface-container-high/70 backdrop-blur-md rounded-DEFAULT p-2.5 transition-all duration-300">
+<div class="relative w-full aspect-square rounded-space-sm overflow-hidden bg-surface-variant shadow-[0_8px_20px_rgba(0,0,0,0.5)]">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Adult performer holding hands with a young child on a massive arena stage floor surrounded by hundreds of glowing yellow bokeh audience spotlights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8t2IGIff9X5RobwCV64utmRWxPgLbCfUM5lPGtZLMpLAv6Cm2C_AYAjc-tlmd9H0C_7PKjxVnfxhlOtiENNaN5y4Q0wyGjG8wpcsPLFVAJn_AtSPkMUI58HVcTH8tfBsNevSL7BpvFAFu7SYMSGYMiutwMCS0IMsQweCcitcjdBE1MwskzaR5QaurluvBiINZfkoFMzj6zzqAo10rJgwMD4qo-6tTEj3CdxuFvhuk"/>
+<!-- Neon Purple Play Button matching screenshot design -->
+<button aria-label="Riproduci BON TON" class="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-gradient-to-tr from-secondary-container via-primary-container to-primary text-on-primary-container flex items-center justify-center shadow-[0_0_18px_rgba(157,78,221,0.6)] active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex flex-col min-w-0">
+<p class="font-headline-sm text-[15px] leading-snug text-on-surface font-bold truncate">BON TON (feat. Laz...</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-0.5">Drillionaire, Lazza, BLA...</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Aggiunti di recente (Recently Added) Minimalist Row Cards -->
+<section class="flex flex-col space-y-space-sm pb-2">
+<div class="flex items-baseline justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Aggiunti di recente</h3>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors tracking-wide">
+        Mostra tutto
+      </button>
+</div>
+<!-- Stacked Quick Rows for Library Ergonomics -->
+<div class="flex flex-col space-y-2">
+<!-- Track Row 1 -->
+<div class="flex items-center justify-between p-2 rounded-space-sm bg-surface-container-low/60 hover:bg-surface-container/70 active:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm min-w-0 flex-1">
+<div class="w-12 h-12 rounded-space-xs overflow-hidden shrink-0 bg-surface-variant relative shadow-inner">
+<img class="w-full h-full object-cover" data-alt="Abstract metallic silver and chrome typography badge with violet rim light on sleek matte obsidian background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDh15BSswXBH8gB8NteDb7ahDrXSrK-PhjJRnNRMSq-2BwQzXuKgYUqym5YmvBjWOt1k1hYHD2gvWpFiFHGK3isAODkJlMFUvONIV6qvA9FDaATPLqoFLVRIarSVwO3STFEy7X4Asfiws9UGt3DAHVd0Rdy5Jjk4t2CZVS-CFbMMOv8Nu4MPnEP_8VvsPkx38BQdzlj8aYT3k8otlAahMU7vx5JyGl2dzsbB_JRC_96"/>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate">Calcolatrici (feat. Baby Gang)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Sfera Ebbasta, Geolier</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 pl-2">
+<span class="font-badge-mono text-badge-mono px-1 py-0.5 rounded-sm bg-tertiary/15 text-tertiary">HI-RES</span>
+<button aria-label="Altre opzioni" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Track Row 2 -->
+<div class="flex items-center justify-between p-2 rounded-space-sm bg-surface-container-low/60 hover:bg-surface-container/70 active:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm min-w-0 flex-1">
+<div class="w-12 h-12 rounded-space-xs overflow-hidden shrink-0 bg-surface-variant relative shadow-inner">
+<img class="w-full h-full object-cover" data-alt="Neon cyberpunk underground alleyway with violet and cyan reflection puddles, dark moody aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDGK8KoqmNSEzPMFIfTXVImtohzVvreClZzZL6pBESeYqceltP41M0n6rELhzxi6QlWghuUX3K_JXyQLDb0soJRd4K_1jc0TBReqOcPchSHzSDJp7c8hKzqHLhbkTGRmB8OpfINfCCz92LRYYC1yGx85WSkJnSv4gQN5fOos84icfWQsp34N5uvIyB8eY-nfLjpGEcjSRwnfE0J-QaS9Wcs3zDiDiZo7TZWAwb4iCt"/>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate">Milano Demons</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Shiva · Album</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 pl-2">
+<span class="font-badge-mono text-badge-mono px-1 py-0.5 rounded-sm bg-surface-variant text-on-surface-variant">44.1k</span>
+<button aria-label="Altre opzioni" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+<script>
+  // Micro-interaction delight: Interactive feedback for touch devices
+  document.querySelectorAll('button, [role="button"]').forEach((el) => {
+    el.addEventListener('touchstart', function() {
+      this.style.opacity = '0.85';
+    }, { passive: true });
+    el.addEventListener('touchend', function() {
+      this.style.opacity = '1';
+    }, { passive: true });
+  });
+</script></main><aside class="fixed bottom-20 left-0 right-0 z-40 px-gutter-mobile pointer-events-none"><div class="pointer-events-auto bg-surface-container/90 backdrop-blur-2xl rounded-DEFAULT p-space-xs flex items-center justify-between shadow-[0_16px_40px_-10px_rgba(0,0,0,0.7),0_0_24px_-4px_rgba(157,78,221,0.2)]"><a class="flex items-center gap-space-sm flex-1 min-w-0 pr-space-xs" data-path="now-playing" href="#"><div class="w-11 h-11 rounded-space-xs bg-surface-variant flex-shrink-0 relative overflow-hidden flex items-center justify-center shadow-inner"><span class="material-symbols-outlined text-primary text-[24px]">album</span><div class="absolute inset-0 bg-primary-container/20 mix-blend-overlay"></div></div><div class="min-w-0 flex-1"><p class="font-label-md text-label-md text-on-surface truncate font-semibold">Soldi Puliti</p><div class="flex items-center gap-space-xs"><span class="font-badge-mono text-badge-mono px-1 py-0.5 rounded-sm bg-tertiary/15 text-tertiary">FLAC</span><p class="font-body-sm text-body-sm text-on-surface-variant truncate">Shiva</p></div></div></a><div class="flex items-center gap-space-xs flex-shrink-0"><button aria-label="Preferiti" class="w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-[20px]">favorite</span></button><button aria-label="Riproduci o Pausa" class="w-11 h-11 rounded-full bg-gradient-to-br from-primary-container to-secondary-container flex items-center justify-center text-on-primary-container shadow-[0_0_16px_rgba(157,78,221,0.45)] hover:scale-105 active:scale-95 transition-transform"><span class="material-symbols-outlined text-[22px]">play_arrow</span></button></div></div></aside><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/85 backdrop-blur-2xl shadow-[0_-1px_12px_rgba(0,0,0,0.5)]" data-active-classes="text-primary font-bold"><div class="h-20 px-gutter-mobile flex items-center justify-around"><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] transition-all text-primary font-bold" data-path="home" href="#"><span class="material-symbols-outlined text-[22px]">home</span><span class="font-label-sm text-label-sm">Home</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-all" data-path="cerca" href="#"><span class="material-symbols-outlined text-[22px]">search</span><span class="font-label-sm text-label-sm">Cerca</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-all" data-path="libreria" href="#"><span class="material-symbols-outlined text-[22px]">queue_music</span><span class="font-label-sm text-label-sm">Libreria</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-all" data-path="impostazioni" href="#"><span class="material-symbols-outlined text-[22px]">settings</span><span class="font-label-sm text-label-sm">Impostazioni</span></a></div></nav></body></html>

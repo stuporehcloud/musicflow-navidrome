@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "navi-core",
+    "app-windows",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

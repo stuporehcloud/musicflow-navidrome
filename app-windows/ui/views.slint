@@ -1,0 +1,1803 @@
+import { ListView, ScrollView } from "std-widgets.slint";
+import { Theme, UiTrack, UiAlbum, UiArtist, UiPlaylist, UiGenre, UiDownload, UiWishlist, UiEqPreset } from "theme.slint";
+import { MatIcon, GlassPanel, PrimaryPillButton, SecondaryGlassButton, IconCircleButton, FilterChip, QualityBadge, CyberSwitch, CyberInput, HorizontalBarSlider, VerticalEqSlider, TrackTableRow, AlbumMediaCard } from "widgets.slint";
+
+/// Centered Standalone Login View (no sidebar, styled after `mobile_impostazioni` card)
+export component LoginView inherits Rectangle {
+    in-out property <string> server-url: "http://localhost:4533";
+    in-out property <string> username: "";
+    in-out property <string> password: "";
+    in-out property <bool> accept-invalid-certs: false;
+    in property <string> status-message: "";
+    in property <bool> status-is-error: false;
+    in property <bool> busy: false;
+
+    callback test-connection();
+    callback save-and-connect();
+
+    property <bool> show-pass: false;
+    background: Theme.canvas;
+
+    // Ambient cosmic glow circles (`DESIGN.md` Layer 0)
+    Rectangle {
+        x: parent.width * 0.18;
+        y: -120px;
+        width: 420px;
+        height: 420px;
+        border-radius: 210px;
+        background: @radial-gradient(circle, #9d4edd22 0%, #00000000 70%);
+    }
+    Rectangle {
+        x: parent.width * 0.58;
+        y: parent.height * 0.45;
+        width: 380px;
+        height: 380px;
+        border-radius: 190px;
+        background: @radial-gradient(circle, #00dfc118 0%, #00000000 70%);
+    }
+
+    GlassPanel {
+        width: 480px;
+        height: 550px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        radius: 26px;
+
+        VerticalLayout {
+            padding: 32px;
+            spacing: 16px;
+
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+
+                Rectangle {
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 22px;
+                    background: Theme.primary-gradient;
+                    drop-shadow-blur: 16px;
+                    drop-shadow-color: Theme.neon-glow;
+                    MatIcon {
+                        icon: "graphic_eq";
+                        icon-size: 24px;
+                        icon-color: Theme.on-primary-container;
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 2px;
+                    Text {
+                        text: "MusicFlow";
+                        font-family: Theme.font-display;
+                        font-size: 24px;
+                        font-weight: 800;
+                        color: Theme.on-surface;
+                    }
+                    Text {
+                        text: Theme.italian ? "Connessione Server Navidrome (Subsonic API)" : "Connect Navidrome Server (Subsonic API)";
+                        font-family: Theme.font-body;
+                        font-size: 12.5px;
+                        color: Theme.on-surface-variant;
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: 6px;
+                Text {
+                    text: Theme.italian ? "URL del server *" : "Server URL *";
+                    font-family: Theme.font-body;
+                    font-size: 12.5px;
+                    font-weight: 600;
+                    color: Theme.on-surface;
+                }
+                CyberInput {
+                    leading-icon: "link";
+                    placeholder: "https://navidrome.example.com";
+                    text <=> root.server-url;
+                }
+            }
+
+            VerticalLayout {
+                spacing: 6px;
+                Text {
+                    text: Theme.italian ? "Utente *" : "Username *";
+                    font-family: Theme.font-body;
+                    font-size: 12.5px;
+                    font-weight: 600;
+                    color: Theme.on-surface;
+                }
+                CyberInput {
+                    leading-icon: "account_circle";
+                    placeholder: "Username";
+                    text <=> root.username;
+                }
+            }
+
+            VerticalLayout {
+                spacing: 6px;
+                HorizontalLayout {
+                    alignment: space-between;
+                    Text {
+                        text: "Password *";
+                        font-family: Theme.font-body;
+                        font-size: 12.5px;
+                        font-weight: 600;
+                        color: Theme.on-surface;
+                    }
+                    Text {
+                        text: "Token + Salt MD5 • WinCred";
+                        font-family: Theme.font-body;
+                        font-size: 10.5px;
+                        font-weight: 600;
+                        color: Theme.tertiary;
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    CyberInput {
+                        horizontal-stretch: 1;
+                        leading-icon: "lock";
+                        placeholder: "••••••••";
+                        is-password: !root.show-pass;
+                        text <=> root.password;
+                        accepted => { root.save-and-connect(); }
+                    }
+                    IconCircleButton {
+                        y: (parent.height - 38px) / 2;
+                        size: 38px;
+                        icon-size: 18px;
+                        icon: root.show-pass ? "visibility" : "visibility_off";
+                        clicked => { root.show-pass = !root.show-pass; }
+                    }
+                }
+            }
+
+            // Explicit Self-Signed TLS Option
+            Rectangle {
+                height: 48px;
+                border-radius: 12px;
+                background: Theme.surface-low;
+                border-width: 1px;
+                border-color: Theme.glass-stroke;
+
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    alignment: space-between;
+
+                    VerticalLayout {
+                        alignment: center;
+                        Text {
+                            text: Theme.italian ? "Certificati HTTPS self-signed" : "Allow self-signed HTTPS";
+                            font-family: Theme.font-body;
+                            font-size: 12.5px;
+                            font-weight: 600;
+                            color: Theme.on-surface;
+                        }
+                        Text {
+                            text: Theme.italian ? "Attiva solo per server locali con certificato autofirmato" : "Enable only for trusted self-signed servers";
+                            font-family: Theme.font-body;
+                            font-size: 11px;
+                            color: Theme.on-surface-variant;
+                        }
+                    }
+
+                    CyberSwitch {
+                        y: (parent.height - 24px) / 2;
+                        checked <=> root.accept-invalid-certs;
+                    }
+                }
+            }
+
+            if root.status-message != "" : Rectangle {
+                min-height: 34px;
+                border-radius: 10px;
+                background: root.status-is-error ? #93000a44 : #00847133;
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    alignment: center;
+                    Text {
+                        text: root.status-message;
+                        font-family: Theme.font-body;
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: root.status-is-error ? Theme.error : Theme.tertiary;
+                        vertical-alignment: center;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            VerticalLayout { vertical-stretch: 1; }
+
+            HorizontalLayout {
+                spacing: 12px;
+                SecondaryGlassButton {
+                    horizontal-stretch: 1;
+                    label: Theme.italian ? "Prova connessione" : "Test connection";
+                    leading-icon: "cell_tower";
+                    clicked => { root.test-connection(); }
+                }
+                PrimaryPillButton {
+                    horizontal-stretch: 1;
+                    enabled: !root.busy;
+                    label: Theme.italian ? "Salva e connetti" : "Connect";
+                    leading-icon: "check";
+                    clicked => { root.save-and-connect(); }
+                }
+            }
+        }
+    }
+}
+
+/// Home View: `musicflow_modern_vision` sections inside unified `DESIGN.md` Cyber-Glass shell
+export component HomeView inherits ScrollView {
+    in property <[UiTrack]> quick-tracks: [];
+    in property <[UiAlbum]> recent-albums: [];
+    in property <[UiAlbum]> newest-albums: [];
+
+    callback play-random-mix();
+    callback open-all-tracks();
+    callback play-quick-track(int);
+    callback open-album(string);
+    callback play-album(string);
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 24px;
+        alignment: start;
+
+        // 1. Hero Highlight Banner
+        Rectangle {
+            min-height: 168px;
+            border-radius: 24px;
+            background: @linear-gradient(120deg, #3a1261cc 0%, #1f1f24e6 60%, #131317f2 100%);
+            border-width: 1px;
+            border-color: #9d4edd40;
+
+            VerticalLayout {
+                padding: 24px;
+                spacing: 12px;
+                alignment: center;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    QualityBadge { text-label: "NAVIDROME FLOW"; }
+                    Text {
+                        text: Theme.italian ? "• Streaming ad alta fedeltà" : "• High-fidelity streaming";
+                        font-family: Theme.font-body;
+                        font-size: 12px;
+                        color: Theme.on-surface-variant;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Text {
+                    text: Theme.italian ? "Buonasera, esplora le vibrazioni" : "Good evening, explore your sound";
+                    font-family: Theme.font-display;
+                    font-size: 26px;
+                    font-weight: 800;
+                    color: Theme.on-surface;
+                    overflow: elide;
+                }
+
+                Text {
+                    text: Theme.italian
+                        ? "Riprendi l'ascolto dei tuoi brani lossless preferiti con equalizzatore a 10 bande e precaricamento intelligente."
+                        : "Resume your favorite lossless tracks with real-time 10-band EQ and smart 3-track prefetching.";
+                    font-family: Theme.font-body;
+                    font-size: 13px;
+                    color: Theme.on-surface-variant;
+                    wrap: word-wrap;
+                }
+
+                HorizontalLayout {
+                    padding-top: 4px;
+                    spacing: 12px;
+                    alignment: start;
+                    PrimaryPillButton {
+                        label: Theme.italian ? "Riproduci Mix" : "Play Mix";
+                        leading-icon: "play_arrow";
+                        clicked => { root.play-random-mix(); }
+                    }
+                    SecondaryGlassButton {
+                        label: Theme.italian ? "Tutti i brani" : "All Tracks";
+                        leading-icon: "library_music";
+                        clicked => { root.open-all-tracks(); }
+                    }
+                }
+            }
+        }
+
+        // 2. Quick Access Grid (up to 6 recent/random tracks)
+        if root.quick-tracks.length > 0 : VerticalLayout {
+            spacing: 12px;
+            HorizontalLayout {
+                alignment: space-between;
+                Text {
+                    text: Theme.italian ? "Accesso Rapido" : "Quick Access";
+                    font-family: Theme.font-display;
+                    font-size: 18px;
+                    font-weight: 700;
+                    color: Theme.on-surface;
+                }
+                Text {
+                    text: "\{root.quick-tracks.length} " + (Theme.italian ? "brani pronti" : "tracks ready");
+                    font-family: Theme.font-body;
+                    font-size: 12px;
+                    color: Theme.outline;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                for qt[idx] in root.quick-tracks : Rectangle {
+                    horizontal-stretch: 1;
+                    height: 68px;
+                    border-radius: 16px;
+                    background: qc-touch.has-hover ? Theme.surface-high : Theme.glass-card-bg;
+                    border-width: 1px;
+                    border-color: qc-touch.has-hover ? Theme.glass-stroke-strong : Theme.glass-stroke;
+
+                    qc-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.play-quick-track(idx); }
+                    }
+
+                    HorizontalLayout {
+                        padding: 8px;
+                        spacing: 10px;
+
+                        Rectangle {
+                            width: 52px;
+                            height: 52px;
+                            border-radius: 10px;
+                            background: Theme.surface-highest;
+                            clip: true;
+                            if qt.has-cover : Image {
+                                width: 52px;
+                                height: 52px;
+                                image-fit: cover;
+                                source: qt.cover-image;
+                            }
+                            if !qt.has-cover : MatIcon {
+                                icon: "music_note";
+                                icon-size: 22px;
+                                icon-color: Theme.primary;
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text {
+                                text: qt.title;
+                                font-family: Theme.font-display;
+                                font-size: 13px;
+                                font-weight: 700;
+                                color: Theme.on-surface;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: qt.artist;
+                                font-family: Theme.font-body;
+                                font-size: 11.5px;
+                                color: Theme.on-surface-variant;
+                                overflow: elide;
+                            }
+                        }
+
+                        IconCircleButton {
+                            y: (parent.height - 34px) / 2;
+                            size: 34px;
+                            icon-size: 18px;
+                            primary-fill: qc-touch.has-hover;
+                            icon: "play_arrow";
+                            clicked => { root.play-quick-track(idx); }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Continua ad ascoltare / Ascoltati di recente
+        if root.recent-albums.length > 0 : VerticalLayout {
+            spacing: 12px;
+            Text {
+                text: Theme.italian ? "Continua ad ascoltare" : "Continue Listening";
+                font-family: Theme.font-display;
+                font-size: 20px;
+                font-weight: 700;
+                color: Theme.on-surface;
+            }
+            Flickable {
+                height: 242px;
+                content-width: root.recent-albums.length * 190px;
+                HorizontalLayout {
+                    spacing: 14px;
+                    for alb in root.recent-albums : AlbumMediaCard {
+                        album: alb;
+                        open-album => { root.open-album(alb.id); }
+                        play-album => { root.play-album(alb.id); }
+                    }
+                }
+            }
+        }
+
+        // 4. Aggiunti di recente (Newest Albums)
+        VerticalLayout {
+            spacing: 12px;
+            Text {
+                text: Theme.italian ? "Aggiunti di recente su Navidrome" : "Recently Added Albums";
+                font-family: Theme.font-display;
+                font-size: 20px;
+                font-weight: 700;
+                color: Theme.on-surface;
+            }
+            Flickable {
+                height: 242px;
+                content-width: root.newest-albums.length * 190px;
+                HorizontalLayout {
+                    spacing: 14px;
+                    for alb in root.newest-albums : AlbumMediaCard {
+                        album: alb;
+                        open-album => { root.open-album(alb.id); }
+                        play-album => { root.play-album(alb.id); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Search & Genre Exploration View (`musicflow_cerca_esplora` without Spotify or Mic)
+export component SearchView inherits VerticalLayout {
+    in-out property <string> query: "";
+    in-out property <bool> lossless-only: false;
+    in property <[string]> recent-queries: [];
+    in property <[UiGenre]> genres: [];
+    in property <[UiAlbum]> result-albums: [];
+    in property <[UiTrack]> result-tracks: [];
+    in property <string> current-track-id: "";
+    in property <bool> is-playing: false;
+
+    callback submit-search(string);
+    callback remove-recent(string);
+    callback clear-recents();
+    callback select-genre(string);
+    callback open-album(string);
+    callback play-album(string);
+    callback play-result-track(int);
+    callback star-track(string, bool);
+    callback download-track(int);
+    callback queue-track(int);
+
+    spacing: 18px;
+    padding: 6px;
+
+    // Search Header Box
+    GlassPanel {
+        radius: 22px;
+        VerticalLayout {
+            padding: 22px;
+            spacing: 14px;
+
+            Text {
+                text: Theme.italian ? "Cosa vuoi ascoltare?" : "What do you want to listen to?";
+                font-family: Theme.font-display;
+                font-size: 26px;
+                font-weight: 800;
+                color: Theme.on-surface;
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                CyberInput {
+                    horizontal-stretch: 1;
+                    height: 46px;
+                    leading-icon: "search";
+                    placeholder: Theme.italian ? "Cerca artisti, brani, album nella tua libreria Navidrome..." : "Search artists, songs, albums in your Navidrome library...";
+                    text <=> root.query;
+                    accepted(q) => { root.submit-search(q); }
+                }
+                PrimaryPillButton {
+                    y: (parent.height - 40px) / 2;
+                    label: Theme.italian ? "Cerca" : "Search";
+                    leading-icon: "search";
+                    clicked => { root.submit-search(root.query); }
+                }
+                FilterChip {
+                    y: (parent.height - 34px) / 2;
+                    label: "Solo Lossless";
+                    icon: "high_quality";
+                    selected: root.lossless-only;
+                    clicked => {
+                        root.lossless-only = !root.lossless-only;
+                        if (root.query != "") { root.submit-search(root.query); }
+                    }
+                }
+            }
+
+            // Recent Searches Pills
+            if root.recent-queries.length > 0 : HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+
+                Text {
+                    text: Theme.italian ? "Recenti:" : "Recent:";
+                    font-family: Theme.font-body;
+                    font-size: 11.5px;
+                    font-weight: 700;
+                    color: Theme.outline;
+                    vertical-alignment: center;
+                }
+
+                for rq in root.recent-queries : Rectangle {
+                    height: 28px;
+                    border-radius: 14px;
+                    background: Theme.surface-high;
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 6px;
+                        spacing: 4px;
+                        TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.query = rq;
+                                root.submit-search(rq);
+                            }
+                            Text {
+                                text: rq;
+                                font-family: Theme.font-body;
+                                font-size: 12px;
+                                color: Theme.on-surface;
+                                vertical-alignment: center;
+                            }
+                        }
+                        TouchArea {
+                            width: 18px;
+                            mouse-cursor: pointer;
+                            clicked => { root.remove-recent(rq); }
+                            MatIcon {
+                                icon: "close";
+                                icon-size: 13px;
+                                icon-color: Theme.outline;
+                            }
+                        }
+                    }
+                }
+
+                SecondaryGlassButton {
+                    label: Theme.italian ? "Cancella" : "Clear";
+                    clicked => { root.clear-recents(); }
+                }
+            }
+        }
+    }
+
+    // Empty Query -> Browse by Genre Bento Cards
+    if root.result-tracks.length == 0 && root.result-albums.length == 0 : ScrollView {
+        vertical-stretch: 1;
+        VerticalLayout {
+            spacing: 14px;
+            Text {
+                text: Theme.italian ? "Sfoglia per genere" : "Browse by Genre";
+                font-family: Theme.font-display;
+                font-size: 22px;
+                font-weight: 700;
+                color: Theme.on-surface;
+            }
+
+            for row-idx in Math.ceil(root.genres.length / 4) : HorizontalLayout {
+                spacing: 14px;
+                for col-idx in 4 : Rectangle {
+                    horizontal-stretch: 1;
+                    height: 118px;
+                    visible: (row-idx * 4 + col-idx) < root.genres.length;
+                    border-radius: 18px;
+                    property <UiGenre> g: (row-idx * 4 + col-idx) < root.genres.length
+                        ? root.genres[row-idx * 4 + col-idx]
+                        : { name: "", song-count: 0, album-count: 0, color-index: 0 };
+                    background: Math.mod(g.color-index, 6) == 0 ? @linear-gradient(135deg, #d62828 0%, #4c007d 100%) :
+                                Math.mod(g.color-index, 6) == 1 ? @linear-gradient(135deg, #0077b6 0%, #1b1b1f 100%) :
+                                Math.mod(g.color-index, 6) == 2 ? @linear-gradient(135deg, #9d4edd 0%, #2b0052 100%) :
+                                Math.mod(g.color-index, 6) == 3 ? @linear-gradient(135deg, #b5179e 0%, #560bad 100%) :
+                                Math.mod(g.color-index, 6) == 4 ? @linear-gradient(135deg, #d35400 0%, #3d1600 100%) :
+                                @linear-gradient(135deg, #008471 0%, #00382f 100%);
+                    border-width: 1px;
+                    border-color: #ffffff22;
+
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.select-genre(g.name); }
+                    }
+
+                    VerticalLayout {
+                        padding: 16px;
+                        alignment: space-between;
+
+                        QualityBadge { text-label: "\{g.album-count} ALBUM"; }
+
+                        VerticalLayout {
+                            spacing: 2px;
+                            Text {
+                                text: g.name;
+                                font-family: Theme.font-display;
+                                font-size: 18px;
+                                font-weight: 700;
+                                color: #ffffff;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: "\{g.song-count} " + (Theme.italian ? "brani" : "tracks");
+                                font-family: Theme.font-body;
+                                font-size: 12px;
+                                color: #ffffffcc;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Active Search Results
+    if root.result-albums.length > 0 : Flickable {
+        height: 240px;
+        content-width: root.result-albums.length * 190px;
+        HorizontalLayout {
+            spacing: 14px;
+            for alb in root.result-albums : AlbumMediaCard {
+                album: alb;
+                open-album => { root.open-album(alb.id); }
+                play-album => { root.play-album(alb.id); }
+            }
+        }
+    }
+
+    if root.result-tracks.length > 0 : GlassPanel {
+        vertical-stretch: 1;
+        VerticalLayout {
+            padding: 10px;
+            ListView {
+                for tr[idx] in root.result-tracks : TrackTableRow {
+                    row-index: idx + 1;
+                    track: tr;
+                    is-current: tr.id == root.current-track-id;
+                    is-playing: root.is-playing;
+                    play-clicked => { root.play-result-track(idx); }
+                    toggle-star => { root.star-track(tr.id, !tr.starred); }
+                    download-clicked => { root.download-track(idx); }
+                    add-to-queue => { root.queue-track(idx); }
+                }
+            }
+        }
+    }
+}
+
+/// Unified Collection & Library Tracks View (`tutti_i_brani` + `brani_preferiti` Hero Monument)
+export component CollectionTracksView inherits VerticalLayout {
+    in property <string> hero-badge: "LIBRERIA NAVIDROME";
+    in property <string> title: "Tutti i brani";
+    in property <string> subtitle: "";
+    in property <string> hero-icon: "music_note";
+    in property <image> hero-cover;
+    in property <bool> has-hero-cover: false;
+    in property <int> active-lib-pill: 3; // 0=Playlists, 1=Albums, 2=Artists, 3=Tracks, 4=Favorites
+    in-out property <string> filter-text: "";
+    in property <[UiTrack]> tracks: [];
+    in property <string> current-track-id: "";
+    in property <bool> is-playing: false;
+
+    callback select-lib-pill(int);
+    callback play-all();
+    callback shuffle-all();
+    callback download-all();
+    callback filter-changed(string);
+    callback play-track-at(int);
+    callback star-track(string, bool);
+    callback download-track-at(int);
+    callback queue-track-at(int);
+
+    spacing: 14px;
+    padding: 6px;
+
+    // Top Category Pills Strip
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        FilterChip {
+            label: "Playlist";
+            selected: root.active-lib-pill == 0;
+            clicked => { root.select-lib-pill(0); }
+        }
+        FilterChip {
+            label: "Album";
+            selected: root.active-lib-pill == 1;
+            clicked => { root.select-lib-pill(1); }
+        }
+        FilterChip {
+            label: Theme.italian ? "Artisti" : "Artists";
+            selected: root.active-lib-pill == 2;
+            clicked => { root.select-lib-pill(2); }
+        }
+        FilterChip {
+            label: Theme.italian ? "Brani" : "Tracks";
+            icon: "music_note";
+            selected: root.active-lib-pill == 3;
+            clicked => { root.select-lib-pill(3); }
+        }
+        FilterChip {
+            label: Theme.italian ? "Preferiti" : "Favorites";
+            icon: "favorite";
+            selected: root.active-lib-pill == 4;
+            clicked => { root.select-lib-pill(4); }
+        }
+    }
+
+    // Hero Monument Block (`brani_preferiti` style)
+    GlassPanel {
+        radius: 22px;
+        HorizontalLayout {
+            padding: 20px;
+            spacing: 22px;
+
+            Rectangle {
+                width: 116px;
+                height: 116px;
+                border-radius: 20px;
+                background: Theme.primary-gradient;
+                drop-shadow-blur: 24px;
+                drop-shadow-color: Theme.neon-glow;
+                clip: true;
+
+                if root.has-hero-cover : Image {
+                    width: 116px;
+                    height: 116px;
+                    image-fit: cover;
+                    source: root.hero-cover;
+                }
+                if !root.has-hero-cover : MatIcon {
+                    icon: root.hero-icon;
+                    icon-size: 52px;
+                    icon-color: Theme.on-primary-container;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                spacing: 6px;
+                horizontal-stretch: 1;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    QualityBadge { text-label: root.hero-badge; }
+                    QualityBadge { text-label: "\{root.tracks.length} BRANI"; }
+                }
+
+                Text {
+                    text: root.title;
+                    font-family: Theme.font-display;
+                    font-size: 30px;
+                    font-weight: 800;
+                    color: Theme.on-surface;
+                    overflow: elide;
+                }
+
+                if root.subtitle != "" : Text {
+                    text: root.subtitle;
+                    font-family: Theme.font-body;
+                    font-size: 13px;
+                    color: Theme.on-surface-variant;
+                    overflow: elide;
+                }
+
+                HorizontalLayout {
+                    padding-top: 4px;
+                    spacing: 10px;
+                    alignment: space-between;
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        PrimaryPillButton {
+                            label: Theme.italian ? "Riproduci" : "Play All";
+                            leading-icon: "play_arrow";
+                            clicked => { root.play-all(); }
+                        }
+                        SecondaryGlassButton {
+                            label: Theme.italian ? "Casuale" : "Shuffle";
+                            leading-icon: "shuffle";
+                            clicked => { root.shuffle-all(); }
+                        }
+                        SecondaryGlassButton {
+                            label: Theme.italian ? "Scarica offline" : "Download Offline";
+                            leading-icon: "download";
+                            accent-color: Theme.tertiary;
+                            clicked => { root.download-all(); }
+                        }
+                    }
+
+                    CyberInput {
+                        width: 230px;
+                        height: 38px;
+                        leading-icon: "search";
+                        placeholder: Theme.italian ? "Filtra tra i brani..." : "Filter tracks...";
+                        text <=> root.filter-text;
+                        edited(v) => { root.filter-changed(v); }
+                    }
+                }
+            }
+        }
+    }
+
+    // Virtualized Tracks Table
+    GlassPanel {
+        vertical-stretch: 1;
+        radius: 20px;
+
+        VerticalLayout {
+            padding: 12px;
+            spacing: 4px;
+
+            // Table Header
+            HorizontalLayout {
+                height: 28px;
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 12px;
+                Text { width: 32px; text: "#"; font-size: 11px; font-weight: 700; color: Theme.outline; horizontal-alignment: center; }
+                Text { horizontal-stretch: 2; text: Theme.italian ? "TITOLO" : "TITLE"; font-size: 11px; font-weight: 700; color: Theme.outline; }
+                Text { horizontal-stretch: 1; text: "ALBUM"; font-size: 11px; font-weight: 700; color: Theme.outline; }
+                Text { width: 72px; text: Theme.italian ? "FORMATO" : "FORMAT"; font-size: 11px; font-weight: 700; color: Theme.outline; horizontal-alignment: center; }
+                Text { width: 32px; text: ""; }
+                Text { width: 48px; text: Theme.italian ? "DURATA" : "TIME"; font-size: 11px; font-weight: 700; color: Theme.outline; horizontal-alignment: right; }
+                Text { width: 64px; text: ""; }
+            }
+
+            Rectangle { height: 1px; background: Theme.glass-stroke; }
+
+            ListView {
+                vertical-stretch: 1;
+                for tr[idx] in root.tracks : TrackTableRow {
+                    row-index: idx + 1;
+                    track: tr;
+                    is-current: tr.id == root.current-track-id;
+                    is-playing: root.is-playing;
+                    play-clicked => { root.play-track-at(idx); }
+                    toggle-star => { root.star-track(tr.id, !tr.starred); }
+                    download-clicked => { root.download-track-at(idx); }
+                    add-to-queue => { root.queue-track-at(idx); }
+                }
+            }
+        }
+    }
+}
+
+/// Library Catalog Grid/List for Playlists, Albums, and Artists
+export component LibraryCatalogView inherits VerticalLayout {
+    in property <int> active-lib-pill: 0; // 0=Playlists, 1=Albums, 2=Artists
+    in property <[UiPlaylist]> playlists: [];
+    in property <[UiAlbum]> albums: [];
+    in property <[UiArtist]> artists: [];
+    in-out property <string> new-playlist-name: "";
+
+    callback select-lib-pill(int);
+    callback create-playlist(string);
+    callback delete-playlist(string);
+    callback open-playlist(string);
+    callback open-album(string);
+    callback play-album(string);
+    callback open-artist(string);
+
+    spacing: 16px;
+    padding: 6px;
+
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: space-between;
+        HorizontalLayout {
+            spacing: 8px;
+            FilterChip { label: "Playlist"; selected: root.active-lib-pill == 0; clicked => { root.select-lib-pill(0); } }
+            FilterChip { label: "Album"; selected: root.active-lib-pill == 1; clicked => { root.select-lib-pill(1); } }
+            FilterChip { label: Theme.italian ? "Artisti" : "Artists"; selected: root.active-lib-pill == 2; clicked => { root.select-lib-pill(2); } }
+            FilterChip { label: Theme.italian ? "Brani" : "Tracks"; selected: false; clicked => { root.select-lib-pill(3); } }
+            FilterChip { label: Theme.italian ? "Preferiti" : "Favorites"; selected: false; clicked => { root.select-lib-pill(4); } }
+        }
+
+        if root.active-lib-pill == 0 : HorizontalLayout {
+            spacing: 8px;
+            CyberInput {
+                width: 220px;
+                height: 38px;
+                placeholder: Theme.italian ? "Nome nuova playlist..." : "New playlist name...";
+                text <=> root.new-playlist-name;
+            }
+            PrimaryPillButton {
+                label: Theme.italian ? "Crea Playlist" : "Create Playlist";
+                leading-icon: "add";
+                enabled: root.new-playlist-name != "";
+                clicked => {
+                    root.create-playlist(root.new-playlist-name);
+                    root.new-playlist-name = "";
+                }
+            }
+        }
+    }
+
+    // Playlists List
+    if root.active-lib-pill == 0 : GlassPanel {
+        vertical-stretch: 1;
+        VerticalLayout {
+            padding: 14px;
+            ListView {
+                for pl in root.playlists : Rectangle {
+                    height: 64px;
+                    border-radius: 14px;
+                    background: p-touch.has-hover ? Theme.surface-high : transparent;
+
+                    p-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.open-playlist(pl.id); }
+                    }
+
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 14px;
+
+                        Rectangle {
+                            y: 8px;
+                            width: 48px;
+                            height: 48px;
+                            border-radius: 12px;
+                            background: Theme.primary-gradient;
+                            MatIcon { icon: "queue_music"; icon-size: 24px; icon-color: Theme.on-primary-container; }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            Text { text: pl.name; font-family: Theme.font-display; font-size: 15px; font-weight: 700; color: Theme.on-surface; }
+                            Text { text: "\{pl.song-count} brani • \{pl.duration-str}"; font-family: Theme.font-body; font-size: 12px; color: Theme.on-surface-variant; }
+                        }
+
+                        IconCircleButton {
+                            y: 16px;
+                            size: 32px;
+                            icon-size: 17px;
+                            icon: "delete";
+                            clicked => { root.delete-playlist(pl.id); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Albums Grid (4 columns inside ScrollView)
+    if root.active-lib-pill == 1 : ScrollView {
+        vertical-stretch: 1;
+        VerticalLayout {
+            spacing: 16px;
+            for r-idx in Math.ceil(root.albums.length / 5) : HorizontalLayout {
+                spacing: 14px;
+                alignment: start;
+                for c-idx in 5 : Rectangle {
+                    width: 176px;
+                    height: 232px;
+                    visible: (r-idx * 5 + c-idx) < root.albums.length;
+                    if (r-idx * 5 + c-idx) < root.albums.length : AlbumMediaCard {
+                        album: root.albums[r-idx * 5 + c-idx];
+                        open-album => { root.open-album(root.albums[r-idx * 5 + c-idx].id); }
+                        play-album => { root.play-album(root.albums[r-idx * 5 + c-idx].id); }
+                    }
+                }
+            }
+        }
+    }
+
+    // Artists List
+    if root.active-lib-pill == 2 : GlassPanel {
+        vertical-stretch: 1;
+        VerticalLayout {
+            padding: 14px;
+            ListView {
+                for ar in root.artists : Rectangle {
+                    height: 60px;
+                    border-radius: 14px;
+                    background: a-touch.has-hover ? Theme.surface-high : transparent;
+                    a-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.open-artist(ar.id); }
+                    }
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 14px;
+                        Rectangle {
+                            y: 8px;
+                            width: 44px;
+                            height: 44px;
+                            border-radius: 22px;
+                            background: Theme.surface-highest;
+                            Text { text: ar.initial; font-family: Theme.font-display; font-size: 17px; font-weight: 800; color: Theme.primary; horizontal-alignment: center; vertical-alignment: center; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            Text { text: ar.name; font-family: Theme.font-display; font-size: 15px; font-weight: 700; color: Theme.on-surface; }
+                            Text { text: "\{ar.album-count} Album"; font-family: Theme.font-body; font-size: 12px; color: Theme.on-surface-variant; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Expanded Full-Width 10-Band Graphic Equalizer View (opened via "Espandi" in the 320px drawer)
+export component EqualizerExpandedView inherits GlassPanel {
+    in-out property <bool> eq-enabled: false;
+    in-out property <float> eq-preamp: 0.0;
+    in-out property <[float]> eq-bands: [0,0,0,0,0,0,0,0,0,0];
+    in property <[UiEqPreset]> eq-presets: [];
+    in property <string> active-preset-id: "flat";
+    in-out property <string> custom-preset-name: "";
+
+    callback eq-toggled(bool);
+    callback eq-reset();
+    callback eq-preset-selected(string);
+    callback eq-preamp-changed(float);
+    callback eq-band-changed(int, float);
+    callback save-custom-preset(string);
+    callback delete-custom-preset(string);
+
+    radius: 24px;
+
+    VerticalLayout {
+        padding: 28px;
+        spacing: 22px;
+
+        // Header
+        HorizontalLayout {
+            alignment: space-between;
+
+            HorizontalLayout {
+                spacing: 14px;
+                Rectangle {
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 22px;
+                    background: #9d4edd33;
+                    MatIcon { icon: "equalizer"; icon-size: 24px; icon-color: Theme.primary; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Text {
+                        text: Theme.italian ? "Equalizzatore Grafico a 10 Bande" : "10-Band Graphic Equalizer";
+                        font-family: Theme.font-display;
+                        font-size: 24px;
+                        font-weight: 800;
+                        color: Theme.on-surface;
+                    }
+                    Text {
+                        text: "DSP Biquad Peaking 64-bit • 31 Hz – 16 kHz (±12 dB) • Real-Time Lock-Free";
+                        font-family: Theme.font-body;
+                        font-size: 12.5px;
+                        color: Theme.tertiary;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 14px;
+                alignment: end;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: root.eq-enabled ? "ON" : "OFF";
+                        font-family: Theme.font-body;
+                        font-size: 13px;
+                        font-weight: 700;
+                        color: root.eq-enabled ? Theme.tertiary : Theme.outline;
+                        vertical-alignment: center;
+                    }
+                    CyberSwitch {
+                        y: (parent.height - 24px) / 2;
+                        checked <=> root.eq-enabled;
+                        toggled(v) => { root.eq-toggled(v); }
+                    }
+                }
+                SecondaryGlassButton {
+                    y: (parent.height - 38px) / 2;
+                    label: "Reset (Flat)";
+                    leading-icon: "restart_alt";
+                    clicked => { root.eq-reset(); }
+                }
+            }
+        }
+
+        // Preset Pills + Custom Preset Creator
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: space-between;
+
+            Flickable {
+                horizontal-stretch: 1;
+                height: 38px;
+                content-width: root.eq-presets.length * 115px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    for pr in root.eq-presets : FilterChip {
+                        label: pr.name;
+                        selected: pr.id == root.active-preset-id;
+                        clicked => { root.eq-preset-selected(pr.id); }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+                CyberInput {
+                    width: 180px;
+                    height: 38px;
+                    placeholder: Theme.italian ? "Salva preset custom..." : "Custom preset name...";
+                    text <=> root.custom-preset-name;
+                }
+                PrimaryPillButton {
+                    label: Theme.italian ? "Salva" : "Save";
+                    leading-icon: "save";
+                    enabled: root.custom-preset-name != "";
+                    clicked => {
+                        root.save-custom-preset(root.custom-preset-name);
+                        root.custom-preset-name = "";
+                    }
+                }
+                if root.active-preset-id != "flat"
+                   && root.active-preset-id != "rock"
+                   && root.active-preset-id != "pop"
+                   && root.active-preset-id != "jazz"
+                   && root.active-preset-id != "classical"
+                   && root.active-preset-id != "bass_boost"
+                   && root.active-preset-id != "vocal"
+                   && root.active-preset-id != "electronic"
+                   && root.active-preset-id != "custom" : SecondaryGlassButton {
+                    label: Theme.italian ? "Elimina" : "Delete";
+                    leading-icon: "delete";
+                    accent-color: Theme.error;
+                    clicked => { root.delete-custom-preset(root.active-preset-id); }
+                }
+            }
+        }
+
+        // Spacious Preamp + 10 Vertical Sliders Stage
+        Rectangle {
+            vertical-stretch: 1;
+            border-radius: 18px;
+            background: Theme.surface-low;
+            border-width: 1px;
+            border-color: Theme.glass-stroke;
+
+            HorizontalLayout {
+                padding: 24px;
+                spacing: 16px;
+                alignment: space-around;
+
+                // Preamp vertical slider
+                VerticalEqSlider {
+                    compact: false;
+                    enabled: root.eq-enabled;
+                    freq-label: "PREAMP";
+                    gain-db <=> root.eq-preamp;
+                    changed(v) => { root.eq-preamp-changed(v); }
+                }
+
+                Rectangle { width: 1px; background: Theme.glass-stroke; }
+
+                for label[b-idx] in ["31 Hz", "62 Hz", "125 Hz", "250 Hz", "500 Hz", "1 kHz", "2 kHz", "4 kHz", "8 kHz", "16 kHz"] : VerticalEqSlider {
+                    compact: false;
+                    enabled: root.eq-enabled;
+                    freq-label: label;
+                    gain-db: root.eq-bands[b-idx];
+                    changed(val) => { root.eq-band-changed(b-idx, val); }
+                }
+            }
+        }
+    }
+}
+
+/// Full-Page Offline Downloads View (replaces "Importa")
+export component DownloadsView inherits VerticalLayout {
+    in property <string> downloads-dir: "";
+    in property <string> storage-summary: "0 MB";
+    in property <float> cache-usage-ratio: 0.0;
+    in-out property <bool> wifi-only: false;
+    in-out property <bool> original-flac: true;
+    in property <[UiDownload]> downloads: [];
+
+    callback pick-download-folder();
+    callback toggle-wifi-only(bool);
+    callback toggle-original-flac(bool);
+    callback pause-dl(string);
+    callback resume-dl(string);
+    callback cancel-dl(string);
+    callback delete-dl(string);
+    callback play-downloaded(string);
+
+    spacing: 16px;
+    padding: 6px;
+
+    GlassPanel {
+        radius: 22px;
+        VerticalLayout {
+            padding: 22px;
+            spacing: 14px;
+
+            HorizontalLayout {
+                alignment: space-between;
+                VerticalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: Theme.italian ? "Download Offline & Archiviazione" : "Offline Downloads & Storage";
+                        font-family: Theme.font-display;
+                        font-size: 26px;
+                        font-weight: 800;
+                        color: Theme.on-surface;
+                    }
+                    Text {
+                        text: root.storage-summary;
+                        font-family: Theme.font-body;
+                        font-size: 13px;
+                        color: Theme.tertiary;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    SecondaryGlassButton {
+                        y: (parent.height - 38px) / 2;
+                        label: Theme.italian ? "Scegli cartella..." : "Choose folder...";
+                        leading-icon: "folder";
+                        clicked => { root.pick-download-folder(); }
+                    }
+                }
+            }
+
+            HorizontalBarSlider {
+                value: root.cache-usage-ratio;
+                accent-cyan: true;
+            }
+
+            HorizontalLayout {
+                spacing: 16px;
+                alignment: space-between;
+
+                Text {
+                    text: (Theme.italian ? "Cartella destinazione: " : "Destination folder: ") + root.downloads-dir;
+                    font-family: Theme.font-body;
+                    font-size: 12px;
+                    color: Theme.on-surface-variant;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text { text: Theme.italian ? "File originale (FLAC)" : "Original file"; font-size: 12px; color: Theme.on-surface; vertical-alignment: center; }
+                    CyberSwitch { checked <=> root.original-flac; toggled(v) => { root.toggle-original-flac(v); } }
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text { text: Theme.italian ? "Solo Wi-Fi" : "Wi-Fi Only"; font-size: 12px; color: Theme.on-surface; vertical-alignment: center; }
+                    CyberSwitch { checked <=> root.wifi-only; toggled(v) => { root.toggle-wifi-only(v); } }
+                }
+            }
+        }
+    }
+
+    GlassPanel {
+        vertical-stretch: 1;
+        radius: 20px;
+        VerticalLayout {
+            padding: 14px;
+
+            if root.downloads.length == 0 : VerticalLayout {
+                alignment: center;
+                spacing: 8px;
+                MatIcon { icon: "download_for_offline"; icon-size: 44px; icon-color: Theme.outline; }
+                Text {
+                    text: Theme.italian
+                        ? "Nessun download in coda. Usa il pulsante Scarica su brani, album o playlist."
+                        : "No downloads yet. Click Download on any song, album, or playlist.";
+                    font-family: Theme.font-body;
+                    font-size: 13px;
+                    color: Theme.on-surface-variant;
+                    horizontal-alignment: center;
+                }
+            }
+
+            if root.downloads.length > 0 : ListView {
+                for dl in root.downloads : Rectangle {
+                    height: 68px;
+                    border-radius: 12px;
+                    background: Theme.surface-low;
+
+                    HorizontalLayout {
+                        padding: 12px;
+                        spacing: 14px;
+
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 5px;
+                            alignment: center;
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Text { text: dl.title; font-family: Theme.font-display; font-size: 14px; font-weight: 700; color: Theme.on-surface; overflow: elide; }
+                                QualityBadge { text-label: dl.status-text; }
+                                Text { text: dl.size-text; font-family: Theme.font-body; font-size: 11px; color: Theme.outline; vertical-alignment: center; }
+                            }
+
+                            HorizontalBarSlider {
+                                height: 10px;
+                                value: dl.progress-ratio;
+                                accent-cyan: dl.status-code == 3;
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: end;
+
+                            if dl.status-code == 3 : IconCircleButton {
+                                y: (parent.height - 32px) / 2;
+                                size: 32px;
+                                icon: "play_arrow";
+                                primary-fill: true;
+                                clicked => { root.play-downloaded(dl.track-id); }
+                            }
+                            if dl.status-code == 0 || dl.status-code == 1 : IconCircleButton {
+                                y: (parent.height - 32px) / 2;
+                                size: 32px;
+                                icon: "pause";
+                                clicked => { root.pause-dl(dl.track-id); }
+                            }
+                            if dl.status-code == 2 || dl.status-code == 4 : IconCircleButton {
+                                y: (parent.height - 32px) / 2;
+                                size: 32px;
+                                icon: "play_arrow";
+                                clicked => { root.resume-dl(dl.track-id); }
+                            }
+                            if dl.status-code != 3 : IconCircleButton {
+                                y: (parent.height - 32px) / 2;
+                                size: 32px;
+                                icon: "close";
+                                clicked => { root.cancel-dl(dl.track-id); }
+                            }
+                            if dl.status-code == 3 : IconCircleButton {
+                                y: (parent.height - 32px) / 2;
+                                size: 32px;
+                                icon: "delete";
+                                clicked => { root.delete-dl(dl.track-id); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// "Desiderati" Local SQLite Wishlist View (clean Navidrome `search3` verification, zero external trackers)
+export component WishlistView inherits VerticalLayout {
+    in property <[UiWishlist]> items: [];
+    in-out property <string> wish-title: "";
+    in-out property <string> wish-artist: "";
+
+    callback add-wish(string, string);
+    callback remove-wish(int);
+    callback check-navidrome();
+    callback open-matched(string, string);
+
+    spacing: 16px;
+    padding: 6px;
+
+    GlassPanel {
+        radius: 22px;
+        VerticalLayout {
+            padding: 22px;
+            spacing: 14px;
+
+            HorizontalLayout {
+                alignment: space-between;
+                VerticalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: Theme.italian ? "Desiderati" : "Wishlist";
+                        font-family: Theme.font-display;
+                        font-size: 28px;
+                        font-weight: 800;
+                        color: Theme.on-surface;
+                    }
+                    Text {
+                        text: Theme.italian
+                            ? "Promemoria locale per brani e album da aggiungere alla tua collezione. Verifica con un clic se sono disponibili sul tuo server Navidrome."
+                            : "Local wishlist for songs and albums. Check with one click whether they are available on your Navidrome server.";
+                        font-family: Theme.font-body;
+                        font-size: 12.5px;
+                        color: Theme.on-surface-variant;
+                        wrap: word-wrap;
+                    }
+                }
+
+                SecondaryGlassButton {
+                    y: (parent.height - 38px) / 2;
+                    label: Theme.italian ? "Verifica su Navidrome" : "Check Navidrome";
+                    leading-icon: "refresh";
+                    accent-color: Theme.tertiary;
+                    clicked => { root.check-navidrome(); }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 10px;
+                CyberInput {
+                    horizontal-stretch: 1;
+                    placeholder: Theme.italian ? "Titolo brano o album..." : "Song or album title...";
+                    leading-icon: "music_note";
+                    text <=> root.wish-title;
+                }
+                CyberInput {
+                    horizontal-stretch: 1;
+                    placeholder: Theme.italian ? "Artista..." : "Artist...";
+                    leading-icon: "person";
+                    text <=> root.wish-artist;
+                }
+                PrimaryPillButton {
+                    label: Theme.italian ? "Aggiungi desiderato" : "Add to Wishlist";
+                    leading-icon: "bookmark_add";
+                    enabled: root.wish-title != "";
+                    clicked => {
+                        root.add-wish(root.wish-title, root.wish-artist);
+                        root.wish-title = "";
+                        root.wish-artist = "";
+                    }
+                }
+            }
+        }
+    }
+
+    GlassPanel {
+        vertical-stretch: 1;
+        radius: 20px;
+        VerticalLayout {
+            padding: 14px;
+            ListView {
+                for w in root.items : Rectangle {
+                    height: 64px;
+                    border-radius: 12px;
+                    background: Theme.surface-low;
+
+                    HorizontalLayout {
+                        padding: 12px;
+                        spacing: 14px;
+
+                        Rectangle {
+                            y: 6px;
+                            width: 40px;
+                            height: 40px;
+                            border-radius: 10px;
+                            background: w.available ? #00847138 : Theme.surface-highest;
+                            MatIcon {
+                                icon: w.available ? "check_circle" : "bookmark";
+                                icon-size: 20px;
+                                icon-color: w.available ? Theme.tertiary : Theme.outline;
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Text { text: w.title; font-family: Theme.font-display; font-size: 14px; font-weight: 700; color: Theme.on-surface; }
+                                if w.available : QualityBadge { text-label: Theme.italian ? "DISPONIBILE SU NAVIDROME" : "AVAILABLE"; }
+                            }
+                            Text { text: w.artist; font-family: Theme.font-body; font-size: 12px; color: Theme.on-surface-variant; }
+                        }
+
+                        if w.available : PrimaryPillButton {
+                            y: (parent.height - 36px) / 2;
+                            label: Theme.italian ? "Apri / Riproduci" : "Open / Play";
+                            leading-icon: "play_arrow";
+                            clicked => { root.open-matched(w.matched-track-id, w.matched-album-id); }
+                        }
+
+                        IconCircleButton {
+                            y: (parent.height - 32px) / 2;
+                            size: 32px;
+                            icon: "delete";
+                            clicked => { root.remove-wish(w.id); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Full-Page Settings View (`mobile_impostazioni` cards adapted for Desktop)
+export component SettingsView inherits ScrollView {
+    in-out property <string> server-url: "";
+    in-out property <string> username: "";
+    in-out property <string> password: "";
+    in-out property <bool> accept-invalid-certs: false;
+    in property <string> conn-feedback: "";
+
+    in-out property <int> stream-quality-idx: 0; // 0=FLAC, 1=320k, 2=Auto 192k
+    in-out property <int> cache-limit-mb: 2048;
+    in-out property <int> crossfade-secs: 0;
+    in-out property <bool> prefetch-enabled: true;
+    in-out property <bool> wifi-only: false;
+    in property <string> storage-info: "";
+
+    callback test-server();
+    callback save-server();
+    callback logout();
+    callback save-audio-prefs();
+    callback clear-cache();
+    callback open-eq();
+
+    VerticalLayout {
+        padding: 6px;
+        spacing: 18px;
+        alignment: start;
+
+        // Card 1: Server Navidrome
+        GlassPanel {
+            radius: 22px;
+            VerticalLayout {
+                padding: 22px;
+                spacing: 14px;
+
+                HorizontalLayout {
+                    alignment: space-between;
+                    Text {
+                        text: Theme.italian ? "Server Navidrome & Account" : "Navidrome Server & Account";
+                        font-family: Theme.font-display;
+                        font-size: 20px;
+                        font-weight: 700;
+                        color: Theme.on-surface;
+                    }
+                    SecondaryGlassButton {
+                        label: Theme.italian ? "Disconnetti" : "Logout";
+                        leading-icon: "logout";
+                        accent-color: Theme.error;
+                        clicked => { root.logout(); }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 12px;
+                    CyberInput { horizontal-stretch: 2; leading-icon: "link"; placeholder: "URL Server"; text <=> root.server-url; }
+                    CyberInput { horizontal-stretch: 1; leading-icon: "account_circle"; placeholder: "Utente"; text <=> root.username; }
+                    CyberInput { horizontal-stretch: 1; leading-icon: "lock"; is-password: true; placeholder: "Nuova password (opzionale)"; text <=> root.password; }
+                }
+
+                HorizontalLayout {
+                    alignment: space-between;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        CyberSwitch { checked <=> root.accept-invalid-certs; }
+                        Text {
+                            text: Theme.italian ? "Accetta certificati HTTPS self-signed" : "Accept self-signed HTTPS certificates";
+                            font-family: Theme.font-body;
+                            font-size: 12.5px;
+                            color: Theme.on-surface;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        if root.conn-feedback != "" : Text {
+                            text: root.conn-feedback;
+                            font-family: Theme.font-body;
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: Theme.tertiary;
+                            vertical-alignment: center;
+                        }
+                        SecondaryGlassButton {
+                            label: Theme.italian ? "Prova connessione" : "Test connection";
+                            leading-icon: "cell_tower";
+                            clicked => { root.test-server(); }
+                        }
+                        PrimaryPillButton {
+                            label: Theme.italian ? "Salva server" : "Save server";
+                            leading-icon: "check";
+                            clicked => { root.save-server(); }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Card 2: Qualità Audio, Crossfade, Prefetch & Equalizzatore
+        GlassPanel {
+            radius: 22px;
+            VerticalLayout {
+                padding: 22px;
+                spacing: 14px;
+
+                HorizontalLayout {
+                    alignment: space-between;
+                    Text {
+                        text: Theme.italian ? "Qualità Audio, Riproduzione & DSP" : "Audio Quality, Playback & DSP";
+                        font-family: Theme.font-display;
+                        font-size: 20px;
+                        font-weight: 700;
+                        color: Theme.on-surface;
+                    }
+                    SecondaryGlassButton {
+                        label: Theme.italian ? "Apri Equalizzatore 10 Bande" : "Open 10-Band Equalizer";
+                        leading-icon: "equalizer";
+                        accent-color: Theme.primary;
+                        clicked => { root.open-eq(); }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    Text { text: Theme.italian ? "Bitrate streaming:" : "Streaming bitrate:"; font-size: 13px; color: Theme.on-surface-variant; vertical-alignment: center; }
+                    FilterChip { label: "FLAC (Max / Lossless)"; selected: root.stream-quality-idx == 0; clicked => { root.stream-quality-idx = 0; root.save-audio-prefs(); } }
+                    FilterChip { label: "320 kbps (MP3)"; selected: root.stream-quality-idx == 1; clicked => { root.stream-quality-idx = 1; root.save-audio-prefs(); } }
+                    FilterChip { label: "Auto (192 kbps)"; selected: root.stream-quality-idx == 2; clicked => { root.stream-quality-idx = 2; root.save-audio-prefs(); } }
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    Text { text: "Crossfade:"; font-size: 13px; color: Theme.on-surface-variant; vertical-alignment: center; }
+                    FilterChip { label: "Off (Gapless)"; selected: root.crossfade-secs == 0; clicked => { root.crossfade-secs = 0; root.save-audio-prefs(); } }
+                    FilterChip { label: "2 s"; selected: root.crossfade-secs == 2; clicked => { root.crossfade-secs = 2; root.save-audio-prefs(); } }
+                    FilterChip { label: "4 s"; selected: root.crossfade-secs == 4; clicked => { root.crossfade-secs = 4; root.save-audio-prefs(); } }
+                    FilterChip { label: "6 s"; selected: root.crossfade-secs == 6; clicked => { root.crossfade-secs = 6; root.save-audio-prefs(); } }
+                }
+
+                HorizontalLayout {
+                    spacing: 24px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        CyberSwitch { checked <=> root.prefetch-enabled; toggled => { root.save-audio-prefs(); } }
+                        Text {
+                            text: Theme.italian ? "Precaricamento (Prefetch) dei 3 brani successivi su disco" : "Prefetch next 3 queue tracks to disk cache";
+                            font-size: 13px;
+                            color: Theme.on-surface;
+                            vertical-alignment: center;
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        CyberSwitch { checked <=> root.wifi-only; toggled => { root.save-audio-prefs(); } }
+                        Text {
+                            text: Theme.italian ? "Solo Wi-Fi" : "Wi-Fi Only";
+                            font-size: 13px;
+                            color: Theme.on-surface;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Card 3: Cache LRU
+        GlassPanel {
+            radius: 22px;
+            VerticalLayout {
+                padding: 22px;
+                spacing: 12px;
+
+                HorizontalLayout {
+                    alignment: space-between;
+                    Text {
+                        text: Theme.italian ? "Cache Disco LRU" : "LRU Disk Cache";
+                        font-family: Theme.font-display;
+                        font-size: 20px;
+                        font-weight: 700;
+                        color: Theme.on-surface;
+                    }
+                    SecondaryGlassButton {
+                        label: Theme.italian ? "Svuota cache temporanea" : "Clear temporary cache";
+                        leading-icon: "cleaning_services";
+                        accent-color: Theme.error;
+                        clicked => { root.clear-cache(); }
+                    }
+                }
+
+                Text { text: root.storage-info; font-size: 12.5px; color: Theme.tertiary; }
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text { text: Theme.italian ? "Limite cache:" : "Cache limit:"; font-size: 13px; color: Theme.on-surface-variant; vertical-alignment: center; }
+                    for mb in [512, 1024, 2048, 4096, 8192] : FilterChip {
+                        label: mb >= 1024 ? "\{mb / 1024} GB" : "\{mb} MB";
+                        selected: root.cache-limit-mb == mb;
+                        clicked => {
+                            root.cache-limit-mb = mb;
+                            root.save-audio-prefs();
+                        }
+                    }
+                }
+            }
+        }
+
+        // Card 4: Tema (Cyber-Glass vs OLED Pure Dark) & Lingua (IT / EN)
+        GlassPanel {
+            radius: 22px;
+            VerticalLayout {
+                padding: 22px;
+                spacing: 14px;
+
+                Text {
+                    text: Theme.italian ? "Aspetto, Lingua & Informazioni" : "Appearance, Language & About";
+                    font-family: Theme.font-display;
+                    font-size: 20px;
+                    font-weight: 700;
+                    color: Theme.on-surface;
+                }
+
+                HorizontalLayout {
+                    spacing: 24px;
+                    alignment: space-between;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Text { text: Theme.italian ? "Tema scuro:" : "Dark Theme:"; font-size: 13px; color: Theme.on-surface-variant; vertical-alignment: center; }
+                        FilterChip {
+                            label: "Cyber-Glass (#131317)";
+                            selected: !Theme.oled-mode;
+                            clicked => { Theme.oled-mode = false; root.save-audio-prefs(); }
+                        }
+                        FilterChip {
+                            label: "OLED Pure Dark (#08070D)";
+                            selected: Theme.oled-mode;
+                            clicked => { Theme.oled-mode = true; root.save-audio-prefs(); }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Text { text: Theme.italian ? "Lingua:" : "Language:"; font-size: 13px; color: Theme.on-surface-variant; vertical-alignment: center; }
+                        FilterChip {
+                            label: "Italiano";
+                            selected: Theme.italian;
+                            clicked => { Theme.italian = true; root.save-audio-prefs(); }
+                        }
+                        FilterChip {
+                            label: "English";
+                            selected: !Theme.italian;
+                            clicked => { Theme.italian = false; root.save-audio-prefs(); }
+                        }
+                    }
+                }
+
+                Text {
+                    text: "MusicFlow v1.0.0 • Native Rust (navi-core + Slint + Symphonia + CPAL + SQLite) • Portable x64";
+                    font-family: Theme.font-body;
+                    font-size: 11.5px;
+                    color: Theme.outline;
+                }
+            }
+        }
+    }
+}
