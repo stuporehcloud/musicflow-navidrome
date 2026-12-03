@@ -6,7 +6,6 @@ I built this because I wanted a Subsonic/Navidrome player that doesn't pull in E
 
 ## Features
 
-- **Navidrome / OpenSubsonic (`1.16.1`)**: standard salted MD5 token auth (`t = md5(password + salt)` generated per request). Passwords are stored in Windows Credential Manager on desktop and Android Keystore (AES-256-GCM) on mobile. Optional toggle for self-signed HTTPS certificates.
 - **10-band equalizer**: 31 Hz to 16 kHz (±12 dB) plus preamp, implemented as 64-bit biquad peaking filters in Rust. Runs identically on Windows and Android (via a zero-copy JNI `AudioProcessor` in Media3), with live coefficient updates and built-in/custom presets (Rock, Pop, Jazz, Classical, Bass Boost, Vocal, etc.).
 - **Offline downloads & prefetching**: download individual tracks, albums, or playlists for offline playback, with a dedicated queue view and an Android foreground service. While streaming, the app caches the currently playing track progressively and prefetches the next 3 tracks in the queue (respecting shuffle, repeat, and queue reordering).
 - **Gapless playback & crossfade**: configurable crossfade (0–12 s) and gapless transitions.
