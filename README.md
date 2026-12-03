@@ -1,124 +1,110 @@
-# MusicFlow • Navidrome Spatial Studio
+# MusicFlow
 
-Applicazione di streaming musicale ad altissima efficienza per server **Navidrome** (API **Subsonic / OpenSubsonic** `1.16.1`), progettata come **due applicazioni native indipendenti** (Windows Desktop `.exe` portable e Android `.apk` installabile) costruite attorno a una libreria Rust comune (`navi-core`).
+Native Navidrome client for Windows and Android, built on top of a shared Rust core (`navi-core`).
 
-Priorità architetturale assoluta: **consumo minimo di CPU, RAM e batteria**, assenza totale di runtime pesanti (niente Electron, WebView, Chromium o JVM desktop) e fedeltà al design system *Cyber-Glass Audio* (`designdesktop/` e `designmobile/`).
+I built this because I wanted a Subsonic/Navidrome player that doesn't pull in Electron, Chromium, or a desktop JVM. Windows is a single portable `.exe` (~14 MB private RAM idle) and Android is a standard Compose + Media3 app sharing the same Rust networking, cache, database, and EQ code.
 
----
+## Features
 
-## 1. Artefatti di Release Pronti all'Uso (`dist/`)
+- **Navidrome / OpenSubsonic (`1.16.1`)**: standard salted MD5 token auth (`t = md5(password + salt)` generated per request). Passwords are stored in Windows Credential Manager on desktop and Android Keystore (AES-256-GCM) on mobile. Optional toggle for self-signed HTTPS certificates.
+- **10-band equalizer**: 31 Hz to 16 kHz (±12 dB) plus preamp, implemented as 64-bit biquad peaking filters in Rust. Runs identically on Windows and Android (via a zero-copy JNI `AudioProcessor` in Media3), with live coefficient updates and built-in/custom presets (Rock, Pop, Jazz, Classical, Bass Boost, Vocal, etc.).
+- **Offline downloads & prefetching**: download individual tracks, albums, or playlists for offline playback, with a dedicated queue view and an Android foreground service. While streaming, the app caches the currently playing track progressively and prefetches the next 3 tracks in the queue (respecting shuffle, repeat, and queue reordering).
+- **Gapless playback & crossfade**: configurable crossfade (0–12 s) and gapless transitions.
+- **Wishlist**: local SQLite list where you can jot down tracks or albums you want to add later and check with one click (`search3`) if they've shown up on your Navidrome server.
+- **Native integration**: Windows SMTC (media keys and system overlay), Android `MediaSessionService` (lock screen, Bluetooth/headset controls), two dark themes (Cyber-Glass and OLED Pure Dark), and English / Italian UI.
 
-Entrambe le build di produzione sono state compilate, ottimizzate, firmate e verificate nella cartella `dist/`:
+## Usage
 
-| Piattaforma | Percorso File | Dimensione | Checksum SHA-256 |
-| :--- | :--- | :--- | :--- |
-| **Windows 10/11 x64** (Portable `.exe`, CRT statico, LTO) | `dist/navidrome-windows.exe` | **31,29 MB** (`32.805.888` byte) | `a50dc8de450717f9c207b1eb44d57956f66d24e27d661832739a3a0fd667dd12` |
-| **Android 7.0+ (`minSdk 24`, `targetSdk 35`)** (Signed Release `.apk`, R8 + 3 ABI) | `dist/navidrome-android.apk` | **17,01 MB** (`17.834.482` byte) | `0738900b18d2e90995d09fc86359128ae4297b94996382b7448bba4c028afc07` |
+### Connecting to a server
 
-### Verifiche binarie eseguite
-- **Windows (`dumpbin /dependents`)**: nessun runtime esterno da installare; il CRT MSVC è collegato staticamente (`+crt-static`, nessuna dipendenza da `vcruntime140.dll`, `msvcp140.dll` o `opengl32.dll`; esclusivamente DLL di sistema standard di Windows 10/11). I dati utente vengono salvati in `%APPDATA%\MusicFlow`.
-- **Android (`apksigner verify --verbose`)**: firma verificata con **APK Signature Scheme v2**, codice Kotlin/Java minificato con **R8** (`isMinifyEnabled = true`, `isShrinkResources = true`) e librerie native Rust `libnavi_core.so` compilate per `arm64-v8a` (`4,91 MB`), `armeabi-v7a` (`3,74 MB`) e `x86_64` (`5,35 MB`).
+1. Launch the app and open the connection screen.
+2. Enter your Navidrome URL (e.g. `http://192.168.1.10:4533` or `https://music.example.com`), username, and password.
+3. Enable **Self-signed HTTPS certificates** only if your server uses a local self-signed cert.
+4. Click **Test connection** to verify `ping`, then **Save and connect**.
 
----
+### Windows
 
-## 2. Struttura del Repository e Scelte Architetturali
+Run `dist/navidrome-windows.exe` directly — it's portable, statically linked against the MSVC CRT, and needs no installer or runtime. App data is saved in `%APPDATA%\MusicFlow`.
 
-```text
-musicflow app/
-├── Cargo.toml                 # Workspace Rust (opt-level=3, fat LTO, codegen-units=1, panic=abort, strip)
-├── navi-core/                 # Libreria Rust condivisa (Subsonic, SQLite WAL, DSP EQ 10 bande, Cache LRU, Prefetch, UniFFI + JNI)
-├── app-windows/               # App nativa Windows 10/11 (Slint UI + symphonia + cpal WASAPI + WinCred + SMTC + winres)
-├── app-android/               # App nativa Android (Kotlin + Jetpack Compose + Media3/ExoPlayer + Foreground Download + JNI EQ)
-├── assets/fonts/              # Font tipografici condivisi (Plus Jakarta Sans, Inter, Material Symbols Outlined)
-├── scripts/                   # Script automatizzati di setup toolchain e build release (Windows e Android)
-└── dist/                      # File finali pronti alla distribuzione (navidrome-windows.exe, navidrome-android.apk)
+Shortcuts:
+- `Space` — Play / Pause
+- `Ctrl + Right` / `Ctrl + Left` — Next / Previous track
+- `Ctrl + Up` / `Ctrl + Down` — Volume up / down
+- `Ctrl + K` — Quick search
+
+You can also test local decoding and the EQ directly without a server:
+
+```powershell
+.\dist\navidrome-windows.exe --play-file path\to\track.flac
 ```
 
-### Motivazione delle scelte tecnologiche
-1. **`navi-core` (Rust puro, condiviso)**:
-   - Client HTTP/TLS asincrono (`reqwest` + `rustls` con `ring` + `tokio` limitato a 2 worker thread I/O) con autenticazione Subsonic standard `t = md5(password + salt)` generato con CSPRNG ad ogni richiesta (password mai inviata in chiaro in rete né registrata nei log).
-   - Database locale **SQLite** (`rusqlite` `bundled` in modalità WAL) per catalogo offline, stato download, cache LRU, preset EQ, cronologia e lista *Desiderati*.
-   - **DSP Equalizzatore a 10 bande** (`31 Hz – 16 kHz`, `±12 dB` + Preamp): filtri biquad peaking calcolati in virgola mobile a `64 bit` con coefficienti aggiornati *lock-free* (`ArcSwap`/double-buffer atomico) in tempo reale senza interrompere né causare click sull'audio.
-   - **Pianificatore di Prefetch puro e deterministico** (`navi_core::prefetch::planner`): finestra scorrevole sui **prossimi 3 brani reali** della coda (rispettando shuffle, `Repeat All`/`One` e riordino coda), priorità sequenziale `1° -> 2° -> 3°`, cancellazione immediata dei download obsoleti e **scrittura progressiva in cache del brano in riproduzione**, così un'interruzione di rete a brano iniziato consente di completare il brano corrente e i 3 successivi senza interruzioni.
-2. **`app-windows` (Slint `winit-software` + `symphonia` + `cpal`)**:
-   - **Slint** compila il markup dichiarativo direttamente in codice macchina Rust nativo. L'uso del backend dirty-region `winit-software` (con shaping OpenType `Parley`/`Swash` e supporto completo a gradienti, trasparenze *Cyber-Glass* e ombre soffuse) evita il caricamento dei driver OpenGL discreti desktop (~150 MB risparmiati e nessun risveglio della GPU dedicata sui laptop), riducendo la RAM privata a soli **14,01 MB**.
-   - Catena audio interamente in Rust (`symphonia` -> resampler -> `EqualizerEngine` 10 bande -> `cpal` WASAPI) su thread dedicato sincronizzato con `Condvar` (zero busy-wait), con transizioni **gapless**, **crossfade configurabile** (`0–12 s`), **Windows Credential Manager (`WinCred`)** e integrazione **SMTC** (controlli multimediali di sistema e tasti media hardware).
-3. **`app-android` (Kotlin + Jetpack Compose + Media3/ExoPlayer + JNI DSP)**:
-   - **Jetpack Compose** nativo garantisce pieno supporto alle API Android moderne, consumi minimi grazie a ricomposizioni mirate e integrazione impeccabile con **Media3 `MediaSessionService`** (notifica multimediale, lock screen, comandi cuffie/Bluetooth).
-   - **Equalizzatore identico a Windows**: `NaviRustEqAudioProcessor` implementa `androidx.media3.common.audio.AudioProcessor` passando i `ByteBuffer` diretti PCM zero-copy via JNI (`GetDirectBufferAddress`) direttamente al motore biquad Rust di `navi-core`.
-   - **Credenziali cifrate** con `AES-256-GCM` tramite **Android Keystore** (`SecureCredentialStore`) e download offline in background tramite **Foreground Service (`dataSync`)** con notifica di avanzamento.
+To open the 10-band equalizer, click the EQ icon in the bottom-right corner (or expand it to the main view from the EQ panel).
 
----
+### Android
 
-## 3. Metriche di Efficienza Rilevate e Ottimizzazioni
+Install `dist/navidrome-android.apk` directly on the phone or via `adb`:
 
-Misure effettuate sull'eseguibile di release `dist/navidrome-windows.exe` su Windows x64 (24 core logici, finestra di campionamento di `5,01 s` dopo inizializzazione completa di UI, SQLite WAL, Tokio, SMTC e device audio WASAPI):
+```bash
+adb install -r dist/navidrome-android.apk
+```
 
-| Scenario | RAM Private Bytes | RAM Working Set | CPU (Sistema) | CPU (1 Core Logico) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Windows a riposo (Idle)** | **14,01 MB** | **47,07 MB** | **0,013%** | **0,31%** (`15,6 ms` su `5,01 s`) |
-| **Windows in riproduzione + EQ 10 bande attivo (`Rock`)** | **15,64 MB** | **50,71 MB** | **0,026%** | **0,62%** (`31,2 ms` su `5,01 s`) |
+Open the full-screen player from the mini-player and tap **EQ** to adjust bands or switch presets while music is playing. Downloads run in the background with a progress notification.
 
-> **Nota sull'ottimizzazione effettuata prima della consegna**: durante il primo rilevamento con backend OpenGL (`winit-femtovg`), il driver grafico desktop (`nvgpucomp64.dll` + `nvoglv64.dll`) allocava da solo oltre `150 MB` portando i *Private Bytes* a riposo a `162,77 MB`. Passando al renderer dirty-region `winit-software` di Slint (verificato tramite snapshot pixel-level nei test automatici), il consumo di RAM privata è sceso da **162,77 MB a 14,01 MB (-91,4%)**, eliminando anche il risveglio della GPU dedicata sui portatili.
+### Settings & offline behavior
 
-### Scomposizione binaria Android (`dist/navidrome-android.apk`)
-- **APK universale firmato (3 ABI)**: `16,98 MB` (`17.809.250` byte)
-  - `classes.dex` (Kotlin + Compose + Media3 + UniFFI, compresso e ridotto con R8): `1,86 MB` (`3,85 MB` non compresso)
-  - `lib/arm64-v8a/libnavi_core.so`: `4,91 MB`
-  - `lib/armeabi-v7a/libnavi_core.so`: `3,74 MB`
-  - `lib/x86_64/libnavi_core.so`: `5,35 MB`
-- **Misurazione runtime Android**: nell'ambiente di build corrente `adb devices` non rileva dispositivi fisici né emulatori collegati, pertanto non è stato possibile acquisire `dumpsys meminfo` dal vivo; l'architettura evita qualsiasi allocazione sul GC Kotlin lungo il percorso audio grazie ai `ByteBuffer` diretti JNI e limita `tokio` a 2 worker thread nativi.
+From **Settings** you can switch between the Cyber-Glass (`#131317`) and OLED (`#08070D`) themes, change language (English / Italian), adjust crossfade duration, set the LRU cache cap, and pick the downloads folder. Manual downloads are protected from LRU cache eviction.
 
----
+## Building from source
 
-## 4. Prerequisiti e Comandi di Build Riproducibili
+### Prerequisites
 
-### Prerequisiti
-- **Rust stable** (`1.80+`) con target `x86_64-pc-windows-msvc` (e Visual Studio C++ Build Tools su Windows).
-- Per Android: **JDK 17**, **Android SDK Platform 35**, **Build-Tools 35.0.0**, **NDK r27 (`27.0.12077973`)**, **Gradle 8.9** e **`cargo-ndk`** + target Rust `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`.
-  - Su Windows è disponibile lo script automatico `scripts/setup-android-toolchain.ps1` che installa e configura l'intera toolchain Android/JDK/NDK/cargo-ndk senza richiedere Android Studio.
+- **Rust** stable (1.80+)
+- **Windows**: `x86_64-pc-windows-msvc` target and Visual Studio C++ Build Tools
+- **Android**: JDK 17, Android SDK Platform 35, Build-Tools 35.0.0, NDK r27 (`27.0.12077973`), Gradle 8.9, `cargo-ndk`, and Rust targets `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`
 
-### 1. Eseguire tutti i test unitari e di integrazione
+On Windows, `scripts/setup-android-toolchain.ps1` downloads and wires up the JDK, Android SDK, NDK, and `cargo-ndk` locally without needing Android Studio.
+
+### Run tests
+
 ```powershell
 cargo test
 ```
-Copre: vettori ufficiali MD5 Subsonic, assenza password in chiaro nelle query/log, ping ed errori `code 40` Subsonic, risposta in frequenza e preamp dell'equalizzatore DSP a 10 bande, pianificatore di prefetch a finestra di 3 brani (shuffle, `Repeat All`, riordino/cancellazione, skip brani locali), protezione download manuali nella cache LRU, pausa/ripresa/cancellazione coda download, test integrato di caduta connessione a brano avviato (completamento del brano corrente + 3 brani precaricati) e test di rendering della shell *Cyber-Glass* Windows.
 
-### 2. Compilare l'eseguibile portable Windows (`dist/navidrome-windows.exe`)
+Covers Subsonic auth vectors, ping/error handling, 10-band EQ frequency response and preamp, 3-track prefetch planning (shuffle, repeat, queue edits), LRU cache protection for manual downloads, download queue state, mid-track network drop playback continuity, and Windows UI rendering snapshots.
+
+### Build Windows release (`dist/navidrome-windows.exe`)
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-windows.ps1
 ```
 
-### 3. Compilare l'APK release firmato Android (`dist/navidrome-android.apk`)
-Su Windows (PowerShell):
+### Build Android release (`dist/navidrome-android.apk`)
+
+Windows (PowerShell):
+
 ```powershell
-# Solo alla prima configurazione se JDK/Android SDK/NDK non sono già presenti:
+# First-time setup if JDK/SDK/NDK aren't installed:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-android-toolchain.ps1
 
-# Compilazione Rust NDK (3 ABI) + generazione binding UniFFI + Gradle assembleRelease con R8 + firma APK:
+# Cross-compile Rust (3 ABIs) + UniFFI bindings + Gradle assembleRelease (R8) + signing:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-android.ps1
 ```
 
-Su Linux / macOS (Bash):
+Linux / macOS:
+
 ```bash
 ./scripts/build-android.sh
 ```
 
----
+### Android release signing
 
-## 5. Keystore di Release Android
+Release builds look for a local PKCS12 keystore at `app-android/keystore/musicflow-release.jks` (gitignored). Set `MUSICFLOW_KEYSTORE_PASS` before running the build script (optional: `MUSICFLOW_KEY_PASS`, `MUSICFLOW_KEY_ALIAS` defaulting to `musicflow`). If `MUSICFLOW_KEYSTORE_PASS` is unset, Gradle falls back to the local debug key.
 
-L'APK `dist/navidrome-android.apk` è firmato tramite una keystore locale (esclusa dal repository Git tramite `.gitignore` per sicurezza):
-- **Percorso locale**: `app-android/keystore/musicflow-release.jks` (formato `PKCS12`, RSA 2048-bit, validità 10.000 giorni)
-- **Variabili d'ambiente per la build firmata**:
-  - `MUSICFLOW_KEYSTORE_PASS` (password del keystore; se assente, Gradle usa automaticamente la chiave di debug locale)
-  - `MUSICFLOW_KEY_PASS` (opzionale, default uguale a `MUSICFLOW_KEYSTORE_PASS`)
-  - `MUSICFLOW_KEY_ALIAS` (opzionale, default `musicflow`)
+To create a keystore:
 
-Per generare da zero la propria keystore locale (come documentato anche in `app-android/keystore/README.md`):
 ```powershell
-$env:MUSICFLOW_KEYSTORE_PASS = "<YOUR_KEYSTORE_PASSWORD>"
-$env:MUSICFLOW_KEY_PASS = "<YOUR_KEY_PASSWORD>"
+$env:MUSICFLOW_KEYSTORE_PASS = "<your-password>"
+$env:MUSICFLOW_KEY_PASS = "<your-password>"
 keytool -genkeypair -v `
   -keystore app-android/keystore/musicflow-release.jks `
   -storetype PKCS12 `
@@ -129,26 +115,47 @@ keytool -genkeypair -v `
   -dname "CN=MusicFlow, OU=Audio, O=MusicFlow, C=IT"
 ```
 
----
+## Project structure
 
-## 6. Licenza
+```text
+.
+├── Cargo.toml                 # Rust workspace (opt-level=3, fat LTO, strip, panic=abort)
+├── navi-core/                 # Shared Rust library
+│   └── src/
+│       ├── subsonic/          # OpenSubsonic HTTP client, auth, DTOs (reqwest + rustls)
+│       ├── db/                # SQLite (WAL mode) catalog, cache index, presets, history
+│       ├── dsp/               # 10-band biquad EQ (lock-free coefficient swap)
+│       ├── prefetch/          # 3-track lookahead planner & progressive stream caching
+│       ├── cache/             # LRU disk cache (keeps manual downloads pinned)
+│       ├── downloads/         # Offline download manager
+│       ├── wishlist/          # Local wishlist + Navidrome availability lookup
+│       ├── ffi/               # UniFFI + JNI bindings for Android
+│       └── i18n.rs            # EN / IT strings
+├── app-windows/               # Native Windows app
+│   ├── src/
+│   │   ├── audio/             # symphonia decoder -> resampler -> EQ -> cpal WASAPI
+│   │   ├── platform/          # WinCred credential storage & SMTC media controls
+│   │   └── main.rs
+│   └── ui/                    # Slint UI files (theme, widgets, views, panels)
+├── app-android/               # Native Android app (Kotlin + Jetpack Compose)
+│   └── app/src/main/java/com/musicflow/navidrome/
+│       ├── player/            # Media3 MediaSessionService & JNI EQ AudioProcessor
+│       ├── download/          # Foreground service for offline downloads
+│       ├── security/          # Android Keystore AES-256-GCM credential storage
+│       ├── ui/                # Compose screens, player/EQ sheets, theme
+│       └── viewmodel/         # App state bridging to navi-core via UniFFI
+├── assets/fonts/              # Shared fonts (Plus Jakarta Sans, Inter, Material Symbols)
+├── designdesktop/             # Desktop UI design references
+├── designmobile/              # Mobile UI design references
+├── scripts/                   # Build and Android toolchain setup scripts
+└── dist/                      # Output directory for release binaries (gitignored)
+```
 
-Questo progetto è distribuito con licenza **GPL-3.0-only** (in linea con la licenza open source di Slint per l'applicazione Windows).
+### Architecture notes
 
----
+- **Why `winit-software` on Windows**: Slint's OpenGL backend (`winit-femtovg`) pulled in ~150 MB of NVIDIA driver overhead on desktop (~163 MB private bytes idle) and woke up the dGPU on laptops. Switching to Slint's dirty-region software renderer dropped idle private RAM to ~14 MB (~15.6 MB playing with the 10-band EQ enabled) while keeping CPU usage under 0.1% total.
+- **Audio path on Android**: `NaviRustEqAudioProcessor` passes direct PCM `ByteBuffer` pointers straight to `navi-core` over JNI (`GetDirectBufferAddress`), avoiding per-buffer Kotlin heap allocations. The Tokio runtime inside `navi-core` is capped at 2 worker threads.
 
-## 7. Come Testare le Applicazioni
+## License
 
-1. **Avvio**:
-   - **Windows**: avvia direttamente `dist\navidrome-windows.exe` (nessuna installazione richiesta; scorciatoie: `Spazio` play/pausa, `Ctrl+Freccia Destra/Sinistra` traccia successiva/precedente, `Ctrl+Su/Giù` volume, `Ctrl+K` ricerca rapida, più tasti multimediali hardware / overlay SMTC di Windows). È anche possibile testare subito decodifica ed EQ su un file locale con `dist\navidrome-windows.exe --play-file percorso\brano.flac`.
-   - **Android**: installa `dist/navidrome-android.apk` su smartphone (`adb install -r dist/navidrome-android.apk` oppure copiando il file `.apk` sul telefono).
-2. **Connessione a Navidrome**:
-   - Inserisci URL del server (es. `http://192.168.1.10:4533` o `https://...`), utente e password; attiva *"Certificati HTTPS self-signed"* solo se utilizzi un certificato autofirmato locale. Premi **Prova connessione** (`ping`) e poi **Salva e connetti**.
-3. **Equalizzatore a 10 bande**:
-   - Su **Windows**, apri il pannello laterale destro (`320px`) cliccando l'icona equalizzatore in basso a destra (oppure premi **Espandi** nel tab `EQ` per aprire la console EQ estesa a centro pagina).
-   - Su **Android**, apri il player a schermo intero dal mini-player e tocca **EQ** per aprire il bottom sheet a 10 bande. Muovi gli slider o cambia preset (`Rock`, `Pop`, `Jazz`, `Classica`, `Bassi potenziati`, `Voce`, o salva un preset personalizzato) durante la riproduzione per verificare la risposta istantanea senza interruzioni.
-4. **Download Offline, Prefetch 3 Brani e Temi**:
-   - Scarica singoli brani, interi album o playlist e controlla l'avanzamento/spazio nella vista **Download**.
-   - Avvia una coda di almeno 4 brani, attendi pochi secondi il precaricamento silenzioso dei successivi 3 brani e scollega la rete: il brano corrente (grazie alla cache progressiva) e i 3 successivi proseguiranno senza alcuna interruzione.
-   - In **Impostazioni** puoi commutare in tempo reale il tema scuro tra **Cyber-Glass (`#131317`)** e **OLED Pure Dark (`#08070D`)**, la lingua (**Italiano / English**), il crossfade, il limite della cache LRU e la cartella dei download.
-   - In **Desiderati** puoi annotare brani/album nella wishlist SQLite locale e verificare con un clic (`search3`) se sono nel frattempo diventati disponibili sul tuo server Navidrome.
+GPL-3.0-only (matching Slint's open-source license for the Windows app).
