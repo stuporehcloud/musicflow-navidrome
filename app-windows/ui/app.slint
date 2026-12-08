@@ -2,11 +2,11 @@ import "../../assets/fonts/PlusJakartaSans.ttf";
 import "../../assets/fonts/Inter.ttf";
 import "../../assets/fonts/MaterialSymbolsOutlined.ttf";
 
-import { Theme, UiTrack, UiAlbum, UiArtist, UiPlaylist, UiGenre, UiDownload, UiWishlist, UiLyricLine, UiEqPreset } from "theme.slint";
+import { Theme, UiTrack, UiAlbum, UiArtist, UiPlaylist, UiGenre, UiDownload, UiWishlist, UiLyricLine, UiEqPreset, UiOnlineTrack } from "theme.slint";
 import { LeftSidebar, FloatingTopBar, RightDrawer320, BottomPlayerBar } from "panels.slint";
 import { LoginView, HomeView, SearchView, CollectionTracksView, LibraryCatalogView, EqualizerExpandedView, DownloadsView, WishlistView, SettingsView } from "views.slint";
 
-export { Theme, UiTrack, UiAlbum, UiArtist, UiPlaylist, UiGenre, UiDownload, UiWishlist, UiLyricLine, UiEqPreset }
+export { Theme, UiTrack, UiAlbum, UiArtist, UiPlaylist, UiGenre, UiDownload, UiWishlist, UiLyricLine, UiEqPreset, UiOnlineTrack }
 
 export component MainWindow inherits Window {
     title: "MusicFlow • Navidrome Spatial Studio";
@@ -67,6 +67,10 @@ export component MainWindow inherits Window {
     in property <[string]> recent-searches: [];
     in property <[UiAlbum]> search-albums: [];
     in property <[UiTrack]> search-tracks: [];
+    in property <[UiOnlineTrack]> online-tracks: [];
+    in property <bool> online-searching: false;
+    in property <string> online-error: "";
+    in property <bool> search-has-queried: false;
 
     // Playback State
     in property <UiTrack> current-track;
@@ -132,6 +136,8 @@ export component MainWindow inherits Window {
     callback play-search-track(int);
     callback download-search-track(int);
     callback queue-search-track(int);
+    callback add-online-track(int);
+    callback play-online-track(int);
 
     callback collection-filter-changed(string);
     callback collection-play-all();
@@ -297,6 +303,10 @@ export component MainWindow inherits Window {
                             genres: root.genres;
                             result-albums: root.search-albums;
                             result-tracks: root.search-tracks;
+                            online-tracks: root.online-tracks;
+                            online-searching: root.online-searching;
+                            online-error: root.online-error;
+                            has-searched: root.search-has-queried;
                             current-track-id: root.current-track-id;
                             is-playing: root.is-playing;
                             submit-search(q) => { root.submit-search(q); }
@@ -309,6 +319,8 @@ export component MainWindow inherits Window {
                             star-track(id, s) => { root.toggle-track-star(id, s); }
                             download-track(i) => { root.download-search-track(i); }
                             queue-track(i) => { root.queue-search-track(i); }
+                            add-online-track(i) => { root.add-online-track(i); }
+                            play-online-track(i) => { root.play-online-track(i); }
                         }
 
                         if root.active-page == 2 : CollectionTracksView {

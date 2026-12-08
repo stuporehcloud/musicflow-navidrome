@@ -828,6 +828,14 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
+
+
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -873,6 +881,8 @@ internal interface UniffiLib : Library {
     ): Unit
     fun uniffi_navi_core_fn_method_navicoreruntime_enqueue_download_tracks(`ptr`: Pointer,`tracks`: RustBuffer.ByValue,`groupName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    fun uniffi_navi_core_fn_method_navicoreruntime_enqueue_online_download(`ptr`: Pointer,`track`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_navi_core_fn_method_navicoreruntime_get_album_detail(`ptr`: Pointer,`albumId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_navi_core_fn_method_navicoreruntime_get_album_list(`ptr`: Pointer,`listType`: RustBuffer.ByValue,`size`: Int,`offset`: Int,`genre`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -895,6 +905,8 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_navi_core_fn_method_navicoreruntime_get_lyrics(`ptr`: Pointer,`track`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_navi_core_fn_method_navicoreruntime_get_online_download_status(`ptr`: Pointer,`jobId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_navi_core_fn_method_navicoreruntime_get_play_history(`ptr`: Pointer,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_navi_core_fn_method_navicoreruntime_get_playlist_detail(`ptr`: Pointer,`playlistId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -906,6 +918,8 @@ internal interface UniffiLib : Library {
     fun uniffi_navi_core_fn_method_navicoreruntime_get_recent_searches(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_navi_core_fn_method_navicoreruntime_get_saved_server_config(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_navi_core_fn_method_navicoreruntime_get_song_by_id(`ptr`: Pointer,`songId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_navi_core_fn_method_navicoreruntime_get_songs(`ptr`: Pointer,`size`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -954,6 +968,8 @@ internal interface UniffiLib : Library {
     fun uniffi_navi_core_fn_method_navicoreruntime_scrobble(`ptr`: Pointer,`trackId`: RustBuffer.ByValue,`submission`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     fun uniffi_navi_core_fn_method_navicoreruntime_search(`ptr`: Pointer,`query`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_navi_core_fn_method_navicoreruntime_search_online(`ptr`: Pointer,`query`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_navi_core_fn_method_navicoreruntime_set_connectivity(`ptr`: Pointer,`isOnline`: Byte,`isWifi`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1097,6 +1113,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_navi_core_checksum_method_navicoreruntime_enqueue_download_tracks(
     ): Short
+    fun uniffi_navi_core_checksum_method_navicoreruntime_enqueue_online_download(
+    ): Short
     fun uniffi_navi_core_checksum_method_navicoreruntime_get_album_detail(
     ): Short
     fun uniffi_navi_core_checksum_method_navicoreruntime_get_album_list(
@@ -1119,6 +1137,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_navi_core_checksum_method_navicoreruntime_get_lyrics(
     ): Short
+    fun uniffi_navi_core_checksum_method_navicoreruntime_get_online_download_status(
+    ): Short
     fun uniffi_navi_core_checksum_method_navicoreruntime_get_play_history(
     ): Short
     fun uniffi_navi_core_checksum_method_navicoreruntime_get_playlist_detail(
@@ -1130,6 +1150,8 @@ internal interface UniffiLib : Library {
     fun uniffi_navi_core_checksum_method_navicoreruntime_get_recent_searches(
     ): Short
     fun uniffi_navi_core_checksum_method_navicoreruntime_get_saved_server_config(
+    ): Short
+    fun uniffi_navi_core_checksum_method_navicoreruntime_get_song_by_id(
     ): Short
     fun uniffi_navi_core_checksum_method_navicoreruntime_get_songs(
     ): Short
@@ -1178,6 +1200,8 @@ internal interface UniffiLib : Library {
     fun uniffi_navi_core_checksum_method_navicoreruntime_scrobble(
     ): Short
     fun uniffi_navi_core_checksum_method_navicoreruntime_search(
+    ): Short
+    fun uniffi_navi_core_checksum_method_navicoreruntime_search_online(
     ): Short
     fun uniffi_navi_core_checksum_method_navicoreruntime_set_connectivity(
     ): Short
@@ -1238,6 +1262,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_navi_core_checksum_method_navicoreruntime_enqueue_download_tracks() != 48835.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_navi_core_checksum_method_navicoreruntime_enqueue_online_download() != 41734.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_navi_core_checksum_method_navicoreruntime_get_album_detail() != 41661.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1271,6 +1298,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_navi_core_checksum_method_navicoreruntime_get_lyrics() != 5211.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_navi_core_checksum_method_navicoreruntime_get_online_download_status() != 26967.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_navi_core_checksum_method_navicoreruntime_get_play_history() != 12265.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1287,6 +1317,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_navi_core_checksum_method_navicoreruntime_get_saved_server_config() != 31689.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_navi_core_checksum_method_navicoreruntime_get_song_by_id() != 21447.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_navi_core_checksum_method_navicoreruntime_get_songs() != 40910.toShort()) {
@@ -1359,6 +1392,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_navi_core_checksum_method_navicoreruntime_search() != 45913.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_navi_core_checksum_method_navicoreruntime_search_online() != 37023.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_navi_core_checksum_method_navicoreruntime_set_connectivity() != 49715.toShort()) {
@@ -1785,6 +1821,8 @@ public interface NaviCoreRuntimeInterface {
     
     fun `enqueueDownloadTracks`(`tracks`: List<Track>, `groupName`: kotlin.String?)
     
+    fun `enqueueOnlineDownload`(`track`: OnlineTrack): BridgeDownloadJob
+    
     fun `getAlbumDetail`(`albumId`: kotlin.String): AlbumDetail
     
     fun `getAlbumList`(`listType`: AlbumListType, `size`: kotlin.UInt, `offset`: kotlin.UInt, `genre`: kotlin.String?): List<Album>
@@ -1807,6 +1845,8 @@ public interface NaviCoreRuntimeInterface {
     
     fun `getLyrics`(`track`: Track): TrackLyrics?
     
+    fun `getOnlineDownloadStatus`(`jobId`: kotlin.String): BridgeDownloadJob
+    
     fun `getPlayHistory`(`limit`: kotlin.UInt): List<Track>
     
     fun `getPlaylistDetail`(`playlistId`: kotlin.String): PlaylistDetail
@@ -1818,6 +1858,8 @@ public interface NaviCoreRuntimeInterface {
     fun `getRecentSearches`(): List<kotlin.String>
     
     fun `getSavedServerConfig`(): ServerConfig?
+    
+    fun `getSongById`(`songId`: kotlin.String): Track
     
     fun `getSongs`(`size`: kotlin.UInt): List<Track>
     
@@ -1873,6 +1915,8 @@ public interface NaviCoreRuntimeInterface {
     fun `scrobble`(`trackId`: kotlin.String, `submission`: kotlin.Boolean)
     
     fun `search`(`query`: kotlin.String): SearchResults
+    
+    fun `searchOnline`(`query`: kotlin.String, `limit`: kotlin.UInt): List<OnlineTrack>
     
     fun `setConnectivity`(`isOnline`: kotlin.Boolean, `isWifi`: kotlin.Boolean)
     
@@ -2103,6 +2147,19 @@ open class NaviCoreRuntime: Disposable, AutoCloseable, NaviCoreRuntimeInterface 
     
 
     
+    @Throws(NaviException::class)override fun `enqueueOnlineDownload`(`track`: OnlineTrack): BridgeDownloadJob {
+            return FfiConverterTypeBridgeDownloadJob.lift(
+    callWithPointer {
+    uniffiRustCallWithError(NaviException) { _status ->
+    UniffiLib.INSTANCE.uniffi_navi_core_fn_method_navicoreruntime_enqueue_online_download(
+        it, FfiConverterTypeOnlineTrack.lower(`track`),_status)
+}
+    }
+    )
+    }
+    
+
+    
     @Throws(NaviException::class)override fun `getAlbumDetail`(`albumId`: kotlin.String): AlbumDetail {
             return FfiConverterTypeAlbumDetail.lift(
     callWithPointer {
@@ -2246,6 +2303,19 @@ open class NaviCoreRuntime: Disposable, AutoCloseable, NaviCoreRuntimeInterface 
     
 
     
+    @Throws(NaviException::class)override fun `getOnlineDownloadStatus`(`jobId`: kotlin.String): BridgeDownloadJob {
+            return FfiConverterTypeBridgeDownloadJob.lift(
+    callWithPointer {
+    uniffiRustCallWithError(NaviException) { _status ->
+    UniffiLib.INSTANCE.uniffi_navi_core_fn_method_navicoreruntime_get_online_download_status(
+        it, FfiConverterString.lower(`jobId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
     @Throws(NaviException::class)override fun `getPlayHistory`(`limit`: kotlin.UInt): List<Track> {
             return FfiConverterSequenceTypeTrack.lift(
     callWithPointer {
@@ -2317,6 +2387,19 @@ open class NaviCoreRuntime: Disposable, AutoCloseable, NaviCoreRuntimeInterface 
     uniffiRustCallWithError(NaviException) { _status ->
     UniffiLib.INSTANCE.uniffi_navi_core_fn_method_navicoreruntime_get_saved_server_config(
         it, _status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(NaviException::class)override fun `getSongById`(`songId`: kotlin.String): Track {
+            return FfiConverterTypeTrack.lift(
+    callWithPointer {
+    uniffiRustCallWithError(NaviException) { _status ->
+    UniffiLib.INSTANCE.uniffi_navi_core_fn_method_navicoreruntime_get_song_by_id(
+        it, FfiConverterString.lower(`songId`),_status)
 }
     }
     )
@@ -2622,6 +2705,19 @@ open class NaviCoreRuntime: Disposable, AutoCloseable, NaviCoreRuntimeInterface 
     uniffiRustCallWithError(NaviException) { _status ->
     UniffiLib.INSTANCE.uniffi_navi_core_fn_method_navicoreruntime_search(
         it, FfiConverterString.lower(`query`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(NaviException::class)override fun `searchOnline`(`query`: kotlin.String, `limit`: kotlin.UInt): List<OnlineTrack> {
+            return FfiConverterSequenceTypeOnlineTrack.lift(
+    callWithPointer {
+    uniffiRustCallWithError(NaviException) { _status ->
+    UniffiLib.INSTANCE.uniffi_navi_core_fn_method_navicoreruntime_search_online(
+        it, FfiConverterString.lower(`query`),FfiConverterUInt.lower(`limit`),_status)
 }
     }
     )
@@ -2974,6 +3070,66 @@ public object FfiConverterTypeArtistDetail: FfiConverterRustBuffer<ArtistDetail>
 
 
 
+data class BridgeDownloadJob (
+    var `jobId`: kotlin.String, 
+    var `trackId`: kotlin.String, 
+    var `title`: kotlin.String, 
+    var `artist`: kotlin.String, 
+    var `album`: kotlin.String, 
+    var `status`: BridgeJobStatus, 
+    var `message`: kotlin.String, 
+    var `error`: kotlin.String?, 
+    var `matchedTrackId`: kotlin.String?
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBridgeDownloadJob: FfiConverterRustBuffer<BridgeDownloadJob> {
+    override fun read(buf: ByteBuffer): BridgeDownloadJob {
+        return BridgeDownloadJob(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeBridgeJobStatus.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BridgeDownloadJob) = (
+            FfiConverterString.allocationSize(value.`jobId`) +
+            FfiConverterString.allocationSize(value.`trackId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`artist`) +
+            FfiConverterString.allocationSize(value.`album`) +
+            FfiConverterTypeBridgeJobStatus.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`message`) +
+            FfiConverterOptionalString.allocationSize(value.`error`) +
+            FfiConverterOptionalString.allocationSize(value.`matchedTrackId`)
+    )
+
+    override fun write(value: BridgeDownloadJob, buf: ByteBuffer) {
+            FfiConverterString.write(value.`jobId`, buf)
+            FfiConverterString.write(value.`trackId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`artist`, buf)
+            FfiConverterString.write(value.`album`, buf)
+            FfiConverterTypeBridgeJobStatus.write(value.`status`, buf)
+            FfiConverterString.write(value.`message`, buf)
+            FfiConverterOptionalString.write(value.`error`, buf)
+            FfiConverterOptionalString.write(value.`matchedTrackId`, buf)
+    }
+}
+
+
+
 data class DownloadItem (
     var `trackId`: kotlin.String, 
     var `track`: Track, 
@@ -3185,6 +3341,74 @@ public object FfiConverterTypeLyricLine: FfiConverterRustBuffer<LyricLine> {
     override fun write(value: LyricLine, buf: ByteBuffer) {
             FfiConverterOptionalLong.write(value.`startMs`, buf)
             FfiConverterString.write(value.`text`, buf)
+    }
+}
+
+
+
+data class OnlineTrack (
+    var `id`: kotlin.String, 
+    var `title`: kotlin.String, 
+    var `artist`: kotlin.String, 
+    var `album`: kotlin.String, 
+    var `durationSecs`: kotlin.UInt, 
+    var `coverUrl`: kotlin.String, 
+    var `sourceUrl`: kotlin.String, 
+    var `alreadyInLibrary`: kotlin.Boolean, 
+    var `matchedTrackId`: kotlin.String?, 
+    var `jobId`: kotlin.String?, 
+    var `jobStatus`: BridgeJobStatus
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOnlineTrack: FfiConverterRustBuffer<OnlineTrack> {
+    override fun read(buf: ByteBuffer): OnlineTrack {
+        return OnlineTrack(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterTypeBridgeJobStatus.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OnlineTrack) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`artist`) +
+            FfiConverterString.allocationSize(value.`album`) +
+            FfiConverterUInt.allocationSize(value.`durationSecs`) +
+            FfiConverterString.allocationSize(value.`coverUrl`) +
+            FfiConverterString.allocationSize(value.`sourceUrl`) +
+            FfiConverterBoolean.allocationSize(value.`alreadyInLibrary`) +
+            FfiConverterOptionalString.allocationSize(value.`matchedTrackId`) +
+            FfiConverterOptionalString.allocationSize(value.`jobId`) +
+            FfiConverterTypeBridgeJobStatus.allocationSize(value.`jobStatus`)
+    )
+
+    override fun write(value: OnlineTrack, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`artist`, buf)
+            FfiConverterString.write(value.`album`, buf)
+            FfiConverterUInt.write(value.`durationSecs`, buf)
+            FfiConverterString.write(value.`coverUrl`, buf)
+            FfiConverterString.write(value.`sourceUrl`, buf)
+            FfiConverterBoolean.write(value.`alreadyInLibrary`, buf)
+            FfiConverterOptionalString.write(value.`matchedTrackId`, buf)
+            FfiConverterOptionalString.write(value.`jobId`, buf)
+            FfiConverterTypeBridgeJobStatus.write(value.`jobStatus`, buf)
     }
 }
 
@@ -3932,6 +4156,40 @@ public object FfiConverterTypeAudioQualityPreset: FfiConverterRustBuffer<AudioQu
     override fun allocationSize(value: AudioQualityPreset) = 4UL
 
     override fun write(value: AudioQualityPreset, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class BridgeJobStatus {
+    
+    IDLE,
+    QUEUED,
+    DOWNLOADING,
+    SCANNING,
+    COMPLETED,
+    ERROR;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBridgeJobStatus: FfiConverterRustBuffer<BridgeJobStatus> {
+    override fun read(buf: ByteBuffer) = try {
+        BridgeJobStatus.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: BridgeJobStatus) = 4UL
+
+    override fun write(value: BridgeJobStatus, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -4740,6 +4998,34 @@ public object FfiConverterSequenceTypeLyricLine: FfiConverterRustBuffer<List<Lyr
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeLyricLine.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOnlineTrack: FfiConverterRustBuffer<List<OnlineTrack>> {
+    override fun read(buf: ByteBuffer): List<OnlineTrack> {
+        val len = buf.getInt()
+        return List<OnlineTrack>(len) {
+            FfiConverterTypeOnlineTrack.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OnlineTrack>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOnlineTrack.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OnlineTrack>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOnlineTrack.write(it, buf)
         }
     }
 }

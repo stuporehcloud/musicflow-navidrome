@@ -79,6 +79,20 @@ export struct UiEqPreset {
     is-builtin: bool,
 }
 
+export struct UiOnlineTrack {
+    id: string,
+    title: string,
+    artist: string,
+    album: string,
+    duration-str: string,
+    cover-image: image,
+    has-cover: bool,
+    // 0=Idle, 1=Queued, 2=Downloading, 3=Scanning, 4=Completed(Play), 5=Error
+    status-code: int,
+    status-text: string,
+    error-text: string,
+}
+
 /// Cyber-Glass Audio Design System Tokens (DESIGN.md)
 /// Supports dynamic switching between "Cyber-Glass" (#131317) and "OLED Pure Dark" (#08070D).
 export global Theme {

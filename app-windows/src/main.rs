@@ -5,8 +5,9 @@ mod platform;
 
 use audio::{AudioSourceSpec, PlayerEngineEvent, WindowsAudioEngine};
 use navi_core::{
-    Album, AlbumListType, AppLanguage, AppSettings, AudioQualityPreset, DownloadStatus, EqPreset,
-    EqSettings, NaviCoreRuntime, RepeatMode, ServerConfig, ThemeVariant, Track, TrackLyrics,
+    Album, AlbumListType, AppLanguage, AppSettings, AudioQualityPreset, BridgeJobStatus,
+    DownloadStatus, EqPreset, EqSettings, NaviCoreRuntime, OnlineTrack, RepeatMode, ServerConfig,
+    ThemeVariant, Track, TrackLyrics,
 };
 use parking_lot::Mutex;
 use platform::{credentials, resolve_appdata_dir, SmtcBridge, SystemMediaEvent};
@@ -51,6 +52,10 @@ struct UiDataCache {
     collection_source_tracks: Vec<Track>,
     search_result_tracks: Vec<Track>,
     search_result_albums: Vec<Album>,
+    online_search_tracks: Vec<OnlineTrack>,
+    online_track_errors: HashMap<String, String>,
+    online_matched_tracks: HashMap<String, Track>,
+    online_search_seq: u64,
     all_playlists: Vec<navi_core::PlaylistSummary>,
     all_artists: Vec<navi_core::Artist>,
     nav_history: Vec<i32>,
@@ -71,6 +76,10 @@ impl Default for UiDataCache {
             collection_source_tracks: Vec::new(),
             search_result_tracks: Vec::new(),
             search_result_albums: Vec::new(),
+            online_search_tracks: Vec::new(),
+            online_track_errors: HashMap::new(),
+            online_matched_tracks: HashMap::new(),
+            online_search_seq: 0,
             all_playlists: Vec::new(),
             all_artists: Vec::new(),
             nav_history: vec![0],
@@ -160,6 +169,264 @@ impl AppController {
             cover_image,
             has_cover,
         }
+    }
+
+    fn online_track_to_ui(self: &Arc<Self>, ot: &OnlineTrack, italian: bool) -> UiOnlineTrack {
+        let cover_key = format!("online_cov:{}", ot.id);
+        let (cached_cover, err_msg) = {
+            let d = self.data.lock();
+            (
+                d.decoded_covers.get(&cover_key).cloned(),
+                d.online_track_errors.get(&ot.id).cloned().unwrap_or_default(),
+            )
+        };
+
+        let (cover_image, has_cover) = match (cached_cover, ot.cover_url.as_str()) {
+            (Some(buf), _) => (Image::from_rgba8(buf), true),
+            (None, url) if !url.is_empty() => {
+                self.request_external_cover_decode_async(cover_key, url.to_string(), 160);
+                (Image::default(), false)
+            }
+            _ => (Image::default(), false),
+        };
+
+        let (status_code, status_text) = if ot.already_in_library || ot.job_status == BridgeJobStatus::Completed {
+            (4, "Play")
+        } else {
+            match ot.job_status {
+                BridgeJobStatus::Idle => (0, if italian { "Aggiungi" } else { "Add" }),
+                BridgeJobStatus::Queued => (1, if italian { "In coda" } else { "Queued" }),
+                BridgeJobStatus::Downloading => (2, if italian { "In download..." } else { "Downloading..." }),
+                BridgeJobStatus::Scanning => (3, if italian { "Scansione..." } else { "Scanning..." }),
+                BridgeJobStatus::Completed => (4, "Play"),
+                BridgeJobStatus::Error => (5, if italian { "Riprova" } else { "Retry" }),
+            }
+        };
+
+        UiOnlineTrack {
+            id: ot.id.clone().into(),
+            title: ot.title.clone().into(),
+            artist: ot.artist.clone().into(),
+            album: ot.album.clone().into(),
+            duration_str: ot.formatted_duration().into(),
+            cover_image,
+            has_cover,
+            status_code,
+            status_text: status_text.into(),
+            error_text: err_msg.into(),
+        }
+    }
+
+    fn request_external_cover_decode_async(
+        self: &Arc<Self>,
+        cover_key: String,
+        image_url: String,
+        size_px: u32,
+    ) {
+        {
+            let mut guard = self.data.lock();
+            if guard.decoded_covers.contains_key(&cover_key)
+                || !guard.in_flight_covers.insert(cover_key.clone())
+            {
+                return;
+            }
+        }
+
+        let ctrl = self.clone();
+        let sem = self.cover_semaphore.clone();
+        let rt = self.core.tokio_handle().clone();
+        rt.spawn(async move {
+            let _permit = sem.acquire_owned().await.ok();
+            let decoded_opt = tokio::task::spawn_blocking({
+                let core_c = ctrl.core.clone();
+                move || {
+                    let bytes = core_c.fetch_external_image_bytes(&image_url).ok()?;
+                    let img = image::load_from_memory(&bytes).ok()?;
+                    let thumb = img.thumbnail(size_px, size_px).to_rgba8();
+                    let (w, h) = thumb.dimensions();
+                    Some(SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
+                        thumb.as_raw(),
+                        w,
+                        h,
+                    ))
+                }
+            })
+            .await
+            .ok()
+            .flatten();
+
+            let should_schedule_ui_refresh = {
+                let mut d = ctrl.data.lock();
+                d.in_flight_covers.remove(&cover_key);
+                if let Some(pixel_buf) = decoded_opt {
+                    if d.decoded_covers.len() >= 400 {
+                        d.decoded_covers.clear();
+                    }
+                    d.decoded_covers.insert(cover_key, pixel_buf);
+                    if !d.cover_refresh_pending {
+                        d.cover_refresh_pending = true;
+                        true
+                    } else {
+                        false
+                    }
+                } else {
+                    false
+                }
+            };
+
+            if should_schedule_ui_refresh {
+                tokio::time::sleep(Duration::from_millis(200)).await;
+                let ctrl_ui = ctrl.clone();
+                let _ = slint::invoke_from_event_loop(move || {
+                    ctrl_ui.data.lock().cover_refresh_pending = false;
+                    ctrl_ui.rebind_visible_models_with_covers();
+                });
+            }
+        });
+    }
+
+    fn sync_online_search_ui(self: &Arc<Self>) {
+        let Some(ui) = self.ui_weak.upgrade() else {
+            return;
+        };
+        let italian = Theme::get(&ui).get_italian();
+        let items = self.data.lock().online_search_tracks.clone();
+        let ui_items: Vec<UiOnlineTrack> = items
+            .iter()
+            .map(|ot| self.online_track_to_ui(ot, italian))
+            .collect();
+        ui.set_online_tracks(ModelRc::new(VecModel::from(ui_items)));
+    }
+
+    fn poll_online_download_job(
+        self: &Arc<Self>,
+        online_track_id: String,
+        job_id: String,
+        fallback_title: String,
+        fallback_artist: String,
+    ) {
+        let ctrl = self.clone();
+        self.core.tokio_handle().spawn(async move {
+            for _ in 0..160 {
+                tokio::time::sleep(Duration::from_millis(1200)).await;
+                let core_c = ctrl.core.clone();
+                let jid = job_id.clone();
+                let status_res =
+                    tokio::task::spawn_blocking(move || core_c.get_online_download_status(jid))
+                        .await;
+
+                let Ok(Ok(job)) = status_res else {
+                    if let Ok(Err(err)) = status_res {
+                        let c_err = ctrl.clone();
+                        let tid_err = online_track_id.clone();
+                        let msg = err.user_message(true);
+                        let _ = slint::invoke_from_event_loop(move || {
+                            {
+                                let mut d = c_err.data.lock();
+                                if let Some(it) = d.online_search_tracks.iter_mut().find(|x| x.id == tid_err) {
+                                    it.job_status = BridgeJobStatus::Error;
+                                }
+                                d.online_track_errors.insert(tid_err, msg);
+                            }
+                            c_err.sync_online_search_ui();
+                        });
+                    }
+                    break;
+                };
+
+                let terminal = matches!(job.status, BridgeJobStatus::Completed | BridgeJobStatus::Error);
+                let mut resolved_track: Option<Track> = None;
+                let mut refreshed_local: Option<(Vec<Track>, Vec<Album>)> = None;
+
+                if job.status == BridgeJobStatus::Completed {
+                    let core_r = ctrl.core.clone();
+                    let matched_id = job.matched_track_id.clone();
+                    let ft = fallback_title.clone();
+                    let fa = fallback_artist.clone();
+                    resolved_track = tokio::task::spawn_blocking(move || {
+                        if let Some(id) = matched_id {
+                            if let Ok(t) = core_r.get_song_by_id(id) {
+                                return Some(t);
+                            }
+                        }
+                        let q = if fa.is_empty() { ft.clone() } else { format!("{ft} {fa}") };
+                        core_r.search(q).ok().and_then(|sr| sr.songs.into_iter().next())
+                    })
+                    .await
+                    .ok()
+                    .flatten();
+
+                    // Also refresh local Navidrome search results if query is still active
+                    let current_query = ctrl.ui_weak.upgrade().map(|u| u.get_search_query().to_string());
+                    if let Some(q) = current_query {
+                        if !q.trim().is_empty() {
+                            let core_s = ctrl.core.clone();
+                            refreshed_local = tokio::task::spawn_blocking(move || {
+                                core_s.search(q).ok().map(|sr| (sr.songs, sr.albums))
+                            })
+                            .await
+                            .ok()
+                            .flatten();
+                        }
+                    }
+                }
+
+                let c_ui = ctrl.clone();
+                let tid_ui = online_track_id.clone();
+                let j_status = job.status;
+                let j_matched = job.matched_track_id.clone();
+                let j_error = job.error.clone();
+                let _ = slint::invoke_from_event_loop(move || {
+                    {
+                        let mut d = c_ui.data.lock();
+                        if let Some(it) = d.online_search_tracks.iter_mut().find(|x| x.id == tid_ui) {
+                            it.job_status = j_status;
+                            if let Some(mid) = j_matched {
+                                it.matched_track_id = Some(mid);
+                            }
+                            if j_status == BridgeJobStatus::Completed {
+                                it.already_in_library = true;
+                            }
+                        }
+                        if let Some(tr) = resolved_track {
+                            if let Some(it) = d.online_search_tracks.iter_mut().find(|x| x.id == tid_ui) {
+                                it.matched_track_id = Some(tr.id.clone());
+                            }
+                            d.online_matched_tracks.insert(tid_ui.clone(), tr);
+                        }
+                        if j_status == BridgeJobStatus::Error {
+                            d.online_track_errors.insert(
+                                tid_ui,
+                                j_error.unwrap_or_else(|| "Errore durante il download".into()),
+                            );
+                        } else {
+                            d.online_track_errors.remove(&tid_ui);
+                        }
+                        if let Some((songs, albums)) = refreshed_local {
+                            d.search_result_tracks = songs;
+                            d.search_result_albums = albums;
+                        }
+                    }
+                    c_ui.sync_online_search_ui();
+                    if let Some(ui) = c_ui.ui_weak.upgrade() {
+                        if ui.get_active_page() == 1 {
+                            let (albs, trs) = {
+                                let d = c_ui.data.lock();
+                                (d.search_result_albums.clone(), d.search_result_tracks.clone())
+                            };
+                            let alb_ui: Vec<UiAlbum> = albs.iter().map(|a| c_ui.album_to_ui(a)).collect();
+                            let tr_ui: Vec<UiTrack> = trs.iter().map(|t| c_ui.track_to_ui(t)).collect();
+                            ui.set_search_albums(ModelRc::new(VecModel::from(alb_ui)));
+                            ui.set_search_tracks(ModelRc::new(VecModel::from(tr_ui)));
+                        }
+                    }
+                });
+
+                if terminal {
+                    break;
+                }
+            }
+        });
     }
 
     /// Fetches, downscales, and decodes cover art off the UI thread with bounded concurrency (max 4),
@@ -269,6 +536,7 @@ impl AppController {
             let tr_ui: Vec<UiTrack> = search_tr.iter().map(|t| self.track_to_ui(t)).collect();
             ui.set_search_albums(ModelRc::new(VecModel::from(alb_ui)));
             ui.set_search_tracks(ModelRc::new(VecModel::from(tr_ui)));
+            self.sync_online_search_ui();
         } else if active_page == 2 {
             let fl = ui.get_collection_filter().to_lowercase();
             let filtered: Vec<UiTrack> = coll_tracks
@@ -1519,15 +1787,47 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     {
         let c = ctrl.clone();
         ui.on_submit_search(move |q| {
-            let query = q.to_string();
+            let query = q.trim().to_string();
             let Some(ui) = c.ui_weak.upgrade() else { return };
+            if query.is_empty() {
+                {
+                    let mut d = c.data.lock();
+                    d.online_search_seq += 1;
+                    d.search_result_tracks.clear();
+                    d.search_result_albums.clear();
+                    d.online_search_tracks.clear();
+                    d.online_track_errors.clear();
+                }
+                ui.set_search_has_queried(false);
+                ui.set_online_searching(false);
+                ui.set_online_error("".into());
+                ui.set_search_albums(ModelRc::new(VecModel::from(Vec::<UiAlbum>::new())));
+                ui.set_search_tracks(ModelRc::new(VecModel::from(Vec::<UiTrack>::new())));
+                ui.set_online_tracks(ModelRc::new(VecModel::from(Vec::<UiOnlineTrack>::new())));
+                return;
+            }
+
             let lossless_only = ui.get_search_lossless_only();
+            let italian = Theme::get(&ui).get_italian();
+            let seq = {
+                let mut d = c.data.lock();
+                d.online_search_seq += 1;
+                d.online_search_tracks.clear();
+                d.online_track_errors.clear();
+                d.online_search_seq
+            };
+            ui.set_search_has_queried(true);
+            ui.set_online_searching(true);
+            ui.set_online_error("".into());
+            ui.set_online_tracks(ModelRc::new(VecModel::from(Vec::<UiOnlineTrack>::new())));
+
+            // 1. Local Navidrome search
             let c_bg = c.clone();
+            let q_local = query.clone();
             c.core.tokio_handle().spawn(async move {
                 let core_c = c_bg.core.clone();
-                let q_c = query.clone();
                 let res = tokio::task::spawn_blocking(move || {
-                    let sr = core_c.search(q_c)?;
+                    let sr = core_c.search(q_local)?;
                     let recents = core_c.get_recent_searches().unwrap_or_default();
                     Ok::<_, navi_core::NaviError>((sr, recents))
                 })
@@ -1541,6 +1841,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         let Some(ui) = c_bg.ui_weak.upgrade() else { return };
                         {
                             let mut d = c_bg.data.lock();
+                            if d.online_search_seq != seq {
+                                return;
+                            }
                             d.search_result_tracks = sr.songs.clone();
                             d.search_result_albums = sr.albums.clone();
                         }
@@ -1555,6 +1858,68 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         ui.set_recent_searches(ModelRc::new(VecModel::from(rec_ui)));
                     });
                 }
+            });
+
+            // 2. Online bridge search in parallel
+            let c_on = c.clone();
+            let q_online = query;
+            c.core.tokio_handle().spawn(async move {
+                let core_c = c_on.core.clone();
+                let online_res =
+                    tokio::task::spawn_blocking(move || core_c.search_online(q_online, 10)).await;
+
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = c_on.ui_weak.upgrade() else { return };
+                    if c_on.data.lock().online_search_seq != seq {
+                        return;
+                    }
+                    ui.set_online_searching(false);
+                    match online_res {
+                        Ok(Ok(items)) => {
+                            let active_polls: Vec<(String, String, String, String)> = items
+                                .iter()
+                                .filter_map(|it| {
+                                    if matches!(
+                                        it.job_status,
+                                        BridgeJobStatus::Queued
+                                            | BridgeJobStatus::Downloading
+                                            | BridgeJobStatus::Scanning
+                                    ) {
+                                        it.job_id.as_ref().map(|jid| {
+                                            (
+                                                it.id.clone(),
+                                                jid.clone(),
+                                                it.title.clone(),
+                                                it.artist.clone(),
+                                            )
+                                        })
+                                    } else {
+                                        None
+                                    }
+                                })
+                                .collect();
+                            c_on.data.lock().online_search_tracks = items;
+                            ui.set_online_error("".into());
+                            c_on.sync_online_search_ui();
+                            for (tid, jid, title, artist) in active_polls {
+                                c_on.poll_online_download_job(tid, jid, title, artist);
+                            }
+                        }
+                        Ok(Err(e)) => {
+                            ui.set_online_error(e.user_message(italian).into());
+                        }
+                        Err(_) => {
+                            ui.set_online_error(
+                                if italian {
+                                    "Errore durante la ricerca online."
+                                } else {
+                                    "Online search failed."
+                                }
+                                .into(),
+                            );
+                        }
+                    }
+                });
             });
         });
     }
@@ -1677,6 +2042,174 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 c.core.notify_queue_state(q, cur_i.map(|i| i as u32), rm);
                 c.sync_player_bar_and_queue_ui();
             }
+        });
+    }
+
+    {
+        let c = ctrl.clone();
+        ui.on_add_online_track(move |idx| {
+            let opt = {
+                let mut d = c.data.lock();
+                if let Some(ot) = d.online_search_tracks.get_mut(idx as usize) {
+                    if matches!(
+                        ot.job_status,
+                        BridgeJobStatus::Queued
+                            | BridgeJobStatus::Downloading
+                            | BridgeJobStatus::Scanning
+                    ) {
+                        None
+                    } else {
+                        ot.job_status = BridgeJobStatus::Queued;
+                        let cloned = ot.clone();
+                        d.online_track_errors.remove(&cloned.id);
+                        Some(cloned)
+                    }
+                } else {
+                    None
+                }
+            };
+            let Some(track) = opt else { return };
+            c.sync_online_search_ui();
+
+            let italian = c
+                .ui_weak
+                .upgrade()
+                .map(|u| Theme::get(&u).get_italian())
+                .unwrap_or(true);
+            let c_bg = c.clone();
+            c.core.tokio_handle().spawn(async move {
+                let core_c = c_bg.core.clone();
+                let t_req = track.clone();
+                let res =
+                    tokio::task::spawn_blocking(move || core_c.enqueue_online_download(t_req))
+                        .await;
+
+                match res {
+                    Ok(Ok(job)) => {
+                        let resolved = if job.status == BridgeJobStatus::Completed {
+                            if let Some(mid) = job.matched_track_id.clone() {
+                                let core_r = c_bg.core.clone();
+                                tokio::task::spawn_blocking(move || {
+                                    core_r.get_song_by_id(mid).ok()
+                                })
+                                .await
+                                .ok()
+                                .flatten()
+                            } else {
+                                None
+                            }
+                        } else {
+                            None
+                        };
+
+                        let c_ui = c_bg.clone();
+                        let tid = track.id.clone();
+                        let jid = job.job_id.clone();
+                        let j_status = job.status;
+                        let j_matched = job.matched_track_id.clone();
+                        let t_title = track.title.clone();
+                        let t_artist = track.artist.clone();
+                        let _ = slint::invoke_from_event_loop(move || {
+                            {
+                                let mut d = c_ui.data.lock();
+                                if let Some(it) =
+                                    d.online_search_tracks.iter_mut().find(|x| x.id == tid)
+                                {
+                                    it.job_id = Some(jid.clone());
+                                    it.job_status = j_status;
+                                    if let Some(mid) = j_matched {
+                                        it.matched_track_id = Some(mid);
+                                    }
+                                    if j_status == BridgeJobStatus::Completed {
+                                        it.already_in_library = true;
+                                    }
+                                }
+                                if let Some(tr) = resolved {
+                                    d.online_matched_tracks.insert(tid.clone(), tr);
+                                }
+                            }
+                            c_ui.sync_online_search_ui();
+                            if matches!(
+                                j_status,
+                                BridgeJobStatus::Queued
+                                    | BridgeJobStatus::Downloading
+                                    | BridgeJobStatus::Scanning
+                            ) {
+                                c_ui.poll_online_download_job(tid, jid, t_title, t_artist);
+                            }
+                        });
+                    }
+                    Ok(Err(e)) => {
+                        let msg = e.user_message(italian);
+                        let c_ui = c_bg.clone();
+                        let tid = track.id.clone();
+                        let _ = slint::invoke_from_event_loop(move || {
+                            {
+                                let mut d = c_ui.data.lock();
+                                if let Some(it) =
+                                    d.online_search_tracks.iter_mut().find(|x| x.id == tid)
+                                {
+                                    it.job_status = BridgeJobStatus::Error;
+                                }
+                                d.online_track_errors.insert(tid, msg);
+                            }
+                            c_ui.sync_online_search_ui();
+                        });
+                    }
+                    Err(_) => {}
+                }
+            });
+        });
+    }
+
+    {
+        let c = ctrl.clone();
+        ui.on_play_online_track(move |idx| {
+            let (cached_track, online_opt) = {
+                let d = c.data.lock();
+                let ot = d.online_search_tracks.get(idx as usize).cloned();
+                let cached = ot
+                    .as_ref()
+                    .and_then(|o| d.online_matched_tracks.get(&o.id).cloned());
+                (cached, ot)
+            };
+            if let Some(tr) = cached_track {
+                c.start_queue_playback(vec![tr], 0, false);
+                return;
+            }
+            let Some(ot) = online_opt else { return };
+            let c_bg = c.clone();
+            c.core.tokio_handle().spawn(async move {
+                let core_c = c_bg.core.clone();
+                let mid = ot.matched_track_id.clone();
+                let title = ot.title.clone();
+                let artist = ot.artist.clone();
+                let track_opt = tokio::task::spawn_blocking(move || {
+                    if let Some(id) = mid {
+                        if let Ok(t) = core_c.get_song_by_id(id) {
+                            return Some(t);
+                        }
+                    }
+                    let q = if artist.is_empty() {
+                        title
+                    } else {
+                        format!("{title} {artist}")
+                    };
+                    core_c.search(q).ok().and_then(|sr| sr.songs.into_iter().next())
+                })
+                .await
+                .ok()
+                .flatten();
+
+                if let Some(tr) = track_opt {
+                    let c_ui = c_bg.clone();
+                    let oid = ot.id.clone();
+                    let _ = slint::invoke_from_event_loop(move || {
+                        c_ui.data.lock().online_matched_tracks.insert(oid, tr.clone());
+                        c_ui.start_queue_playback(vec![tr], 0, false);
+                    });
+                }
+            });
         });
     }
 

@@ -31,11 +31,13 @@ import uniffi.navi_core.AppLanguage
 import uniffi.navi_core.AppSettings
 import uniffi.navi_core.Artist
 import uniffi.navi_core.AudioQualityPreset
+import uniffi.navi_core.BridgeJobStatus
 import uniffi.navi_core.DownloadItem
 import uniffi.navi_core.EqPreset
 import uniffi.navi_core.EqSettings
 import uniffi.navi_core.GenreItem
 import uniffi.navi_core.NaviException
+import uniffi.navi_core.OnlineTrack
 import uniffi.navi_core.PlaybackSourceKind
 import uniffi.navi_core.PlaylistSummary
 import uniffi.navi_core.RepeatMode
@@ -98,6 +100,10 @@ data class MobileUiState(
     val recentSearches: List<String> = emptyList(),
     val searchAlbums: List<Album> = emptyList(),
     val searchTracks: List<Track> = emptyList(),
+    val onlineSearchTracks: List<OnlineTrack> = emptyList(),
+    val onlineSearching: Boolean = false,
+    val onlineSearchError: String? = null,
+    val onlineTrackErrors: Map<String, String> = emptyMap(),
 
     // Player, Queue & Lyrics
     val queue: List<Track> = emptyList(),
@@ -139,6 +145,9 @@ class MusicFlowViewModel(application: Application) : AndroidViewModel(applicatio
     private var originalQueue: List<Track> = emptyList()
     private var scrobbledCurrent = false
     private var progressTickerJob: Job? = null
+    private var onlineSearchJob: Job? = null
+    private val onlinePollJobs = mutableMapOf<String, Job>()
+    private val onlineMatchedTracks = java.util.concurrent.ConcurrentHashMap<String, Track>()
 
     init {
         connectMediaSession()
@@ -546,8 +555,18 @@ class MusicFlowViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun submitSearch(query: String) {
         _state.update { it.copy(searchQuery = query) }
+        onlineSearchJob?.cancel()
         if (query.isBlank()) {
-            _state.update { it.copy(searchAlbums = emptyList(), searchTracks = emptyList()) }
+            _state.update {
+                it.copy(
+                    searchAlbums = emptyList(),
+                    searchTracks = emptyList(),
+                    onlineSearchTracks = emptyList(),
+                    onlineSearching = false,
+                    onlineSearchError = null,
+                    onlineTrackErrors = emptyMap()
+                )
+            }
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
@@ -559,6 +578,242 @@ class MusicFlowViewModel(application: Application) : AndroidViewModel(applicatio
                     searchTracks = res?.songs ?: emptyList(),
                     recentSearches = rec
                 )
+            }
+        }
+
+        val trimmed = query.trim()
+        if (trimmed.length >= 2) {
+            onlineSearchJob = viewModelScope.launch {
+                delay(500L)
+                _state.update {
+                    it.copy(
+                        onlineSearching = true,
+                        onlineSearchError = null
+                    )
+                }
+                val onlineRes = withContext(Dispatchers.IO) {
+                    runCatching { core.searchOnline(trimmed, 10u) }
+                }
+                onlineRes.fold(
+                    onSuccess = { items ->
+                        _state.update {
+                            it.copy(
+                                onlineSearching = false,
+                                onlineSearchError = null,
+                                onlineSearchTracks = items
+                            )
+                        }
+                        items.forEach { ot ->
+                            val jid = ot.jobId
+                            if (jid != null && (
+                                    ot.jobStatus == BridgeJobStatus.QUEUED ||
+                                    ot.jobStatus == BridgeJobStatus.DOWNLOADING ||
+                                    ot.jobStatus == BridgeJobStatus.SCANNING
+                                )
+                            ) {
+                                startOnlineJobPolling(ot.id, jid, ot.title, ot.artist)
+                            }
+                        }
+                    },
+                    onFailure = { err ->
+                        _state.update {
+                            it.copy(
+                                onlineSearching = false,
+                                onlineSearchError = err.localizedMessage ?: "Ricerca online non disponibile"
+                            )
+                        }
+                    }
+                )
+            }
+        } else {
+            _state.update {
+                it.copy(
+                    onlineSearching = false,
+                    onlineSearchError = null,
+                    onlineSearchTracks = emptyList()
+                )
+            }
+        }
+    }
+
+    fun enqueueOnlineTrack(track: OnlineTrack) {
+        if (track.alreadyInLibrary || track.jobStatus == BridgeJobStatus.COMPLETED) {
+            playOnlineTrack(track)
+            return
+        }
+        if (track.jobStatus == BridgeJobStatus.QUEUED ||
+            track.jobStatus == BridgeJobStatus.DOWNLOADING ||
+            track.jobStatus == BridgeJobStatus.SCANNING
+        ) {
+            return
+        }
+
+        _state.update { st ->
+            st.copy(
+                onlineSearchTracks = st.onlineSearchTracks.map {
+                    if (it.id == track.id) it.copy(jobStatus = BridgeJobStatus.QUEUED) else it
+                },
+                onlineTrackErrors = st.onlineTrackErrors - track.id
+            )
+        }
+
+        viewModelScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching { core.enqueueOnlineDownload(track) }
+            }
+            res.fold(
+                onSuccess = { job ->
+                    if (job.status == BridgeJobStatus.COMPLETED) {
+                        val resolved = withContext(Dispatchers.IO) {
+                            resolveNavidromeTrack(job.matchedTrackId, track.title, track.artist)
+                        }
+                        if (resolved != null) {
+                            onlineMatchedTracks[track.id] = resolved
+                        }
+                    }
+                    _state.update { st ->
+                        st.copy(
+                            onlineSearchTracks = st.onlineSearchTracks.map {
+                                if (it.id == track.id) {
+                                    it.copy(
+                                        jobId = job.jobId,
+                                        jobStatus = job.status,
+                                        matchedTrackId = job.matchedTrackId ?: it.matchedTrackId,
+                                        alreadyInLibrary = job.status == BridgeJobStatus.COMPLETED || it.alreadyInLibrary
+                                    )
+                                } else it
+                            }
+                        )
+                    }
+                    if (job.status == BridgeJobStatus.QUEUED ||
+                        job.status == BridgeJobStatus.DOWNLOADING ||
+                        job.status == BridgeJobStatus.SCANNING
+                    ) {
+                        startOnlineJobPolling(track.id, job.jobId, track.title, track.artist)
+                    }
+                },
+                onFailure = { err ->
+                    _state.update { st ->
+                        st.copy(
+                            onlineSearchTracks = st.onlineSearchTracks.map {
+                                if (it.id == track.id) it.copy(jobStatus = BridgeJobStatus.ERROR) else it
+                            },
+                            onlineTrackErrors = st.onlineTrackErrors + (
+                                track.id to (err.localizedMessage ?: "Errore durante l'aggiunta")
+                            )
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    private fun startOnlineJobPolling(
+        onlineTrackId: String,
+        jobId: String,
+        fallbackTitle: String,
+        fallbackArtist: String
+    ) {
+        onlinePollJobs[onlineTrackId]?.cancel()
+        onlinePollJobs[onlineTrackId] = viewModelScope.launch {
+            repeat(160) {
+                delay(1200L)
+                val statusRes = withContext(Dispatchers.IO) {
+                    runCatching { core.getOnlineDownloadStatus(jobId) }
+                }
+                val job = statusRes.getOrElse { err ->
+                    _state.update { st ->
+                        st.copy(
+                            onlineSearchTracks = st.onlineSearchTracks.map {
+                                if (it.id == onlineTrackId) it.copy(jobStatus = BridgeJobStatus.ERROR) else it
+                            },
+                            onlineTrackErrors = st.onlineTrackErrors + (
+                                onlineTrackId to (err.localizedMessage ?: "Errore stato download")
+                            )
+                        )
+                    }
+                    return@launch
+                }
+
+                var resolvedTrack: Track? = null
+                var refreshedLocalAlbums: List<Album>? = null
+                var refreshedLocalTracks: List<Track>? = null
+
+                if (job.status == BridgeJobStatus.COMPLETED) {
+                    withContext(Dispatchers.IO) {
+                        resolvedTrack = resolveNavidromeTrack(job.matchedTrackId, fallbackTitle, fallbackArtist)
+                        val curQ = _state.value.searchQuery.trim()
+                        if (curQ.isNotEmpty()) {
+                            runCatching { core.search(curQ) }.getOrNull()?.let { sr ->
+                                refreshedLocalAlbums = sr.albums
+                                refreshedLocalTracks = sr.songs
+                            }
+                        }
+                    }
+                    resolvedTrack?.let { onlineMatchedTracks[onlineTrackId] = it }
+                }
+
+                _state.update { st ->
+                    val nextErrs = if (job.status == BridgeJobStatus.ERROR) {
+                        st.onlineTrackErrors + (onlineTrackId to (job.error ?: "Download fallito"))
+                    } else {
+                        st.onlineTrackErrors - onlineTrackId
+                    }
+                    st.copy(
+                        searchAlbums = refreshedLocalAlbums ?: st.searchAlbums,
+                        searchTracks = refreshedLocalTracks ?: st.searchTracks,
+                        onlineSearchTracks = st.onlineSearchTracks.map {
+                            if (it.id == onlineTrackId) {
+                                it.copy(
+                                    jobStatus = job.status,
+                                    matchedTrackId = resolvedTrack?.id ?: job.matchedTrackId ?: it.matchedTrackId,
+                                    alreadyInLibrary = job.status == BridgeJobStatus.COMPLETED || it.alreadyInLibrary
+                                )
+                            } else it
+                        },
+                        onlineTrackErrors = nextErrs
+                    )
+                }
+
+                if (job.status == BridgeJobStatus.COMPLETED || job.status == BridgeJobStatus.ERROR) {
+                    return@launch
+                }
+            }
+        }
+    }
+
+    private fun resolveNavidromeTrack(
+        matchedTrackId: String?,
+        title: String,
+        artist: String
+    ): Track? {
+        if (!matchedTrackId.isNullOrBlank()) {
+            runCatching { core.getSongById(matchedTrackId) }.getOrNull()?.let { return it }
+        }
+        val q = if (artist.isBlank()) title else "$title $artist"
+        return runCatching { core.search(q).songs.firstOrNull() }.getOrNull()
+    }
+
+    fun playOnlineTrack(track: OnlineTrack) {
+        onlineMatchedTracks[track.id]?.let { cached ->
+            playTracksQueue(listOf(cached), 0, false)
+            return
+        }
+        viewModelScope.launch {
+            val resolved = withContext(Dispatchers.IO) {
+                resolveNavidromeTrack(track.matchedTrackId, track.title, track.artist)
+            }
+            if (resolved != null) {
+                onlineMatchedTracks[track.id] = resolved
+                playTracksQueue(listOf(resolved), 0, false)
+            } else {
+                _state.update { st ->
+                    st.copy(
+                        onlineTrackErrors = st.onlineTrackErrors + (
+                            track.id to "Brano non ancora indicizzato su Navidrome. Riprova tra qualche secondo."
+                        )
+                    )
+                }
             }
         }
     }
@@ -822,6 +1077,9 @@ class MusicFlowViewModel(application: Application) : AndroidViewModel(applicatio
 
     override fun onCleared() {
         stopProgressTicker()
+        onlineSearchJob?.cancel()
+        onlinePollJobs.values.forEach { it.cancel() }
+        onlinePollJobs.clear()
         controllerFuture?.let { MediaController.releaseFuture(it) }
         super.onCleared()
     }

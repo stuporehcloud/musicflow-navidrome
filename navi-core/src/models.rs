@@ -345,3 +345,49 @@ pub enum PlaybackSourceKind {
     DiskCache { path: String },
     RemoteStream { url: String, cache_target_path: String },
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
+pub enum BridgeJobStatus {
+    Idle,
+    Queued,
+    Downloading,
+    Scanning,
+    Completed,
+    Error,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, uniffi::Record)]
+pub struct OnlineTrack {
+    pub id: String,
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    pub duration_secs: u32,
+    pub cover_url: String,
+    pub source_url: String,
+    pub already_in_library: bool,
+    pub matched_track_id: Option<String>,
+    pub job_id: Option<String>,
+    pub job_status: BridgeJobStatus,
+}
+
+impl OnlineTrack {
+    pub fn formatted_duration(&self) -> String {
+        let mins = self.duration_secs / 60;
+        let secs = self.duration_secs % 60;
+        format!("{mins}:{secs:02}")
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, uniffi::Record)]
+pub struct BridgeDownloadJob {
+    pub job_id: String,
+    pub track_id: String,
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    pub status: BridgeJobStatus,
+    pub message: String,
+    pub error: Option<String>,
+    pub matched_track_id: Option<String>,
+}

@@ -1,3 +1,4 @@
+use crate::bridge::BridgeClient;
 use crate::cache::DiskCacheManager;
 use crate::db::NaviDatabase;
 use crate::downloads::TransferEngine;
@@ -6,9 +7,9 @@ use crate::error::{NaviError, NaviResult};
 use crate::i18n::{get_ui_strings, UiStrings};
 use crate::models::{
     Album, AlbumDetail, AlbumListType, AppLanguage, AppSettings, Artist, ArtistDetail,
-    DownloadItem, EqPreset, EqSettings, GenreItem, PlaybackSourceKind, PlaylistDetail,
-    PlaylistSummary, RepeatMode, SearchResults, ServerConfig, ServerPingInfo, StarredItems,
-    StorageStats, Track, TrackLyrics, WishlistItem,
+    BridgeDownloadJob, DownloadItem, EqPreset, EqSettings, GenreItem, OnlineTrack,
+    PlaybackSourceKind, PlaylistDetail, PlaylistSummary, RepeatMode, SearchResults, ServerConfig,
+    ServerPingInfo, StarredItems, StorageStats, Track, TrackLyrics, WishlistItem,
 };
 use crate::subsonic::SubsonicClient;
 use crate::wishlist::WishlistService;
@@ -591,6 +592,54 @@ impl NaviCoreRuntime {
         let svc = WishlistService::new(self.db.clone());
         self.tokio_rt.block_on(svc.check_availability(&cli))
     }
+
+    // --- Online Bridge Search & Async VPS Download (`spotdl` + Navidrome `startScan`) ---
+
+    pub fn search_online(&self, query: String, limit: u32) -> Result<Vec<OnlineTrack>, NaviError> {
+        if !self.is_effectively_online() {
+            return Err(NaviError::OfflineBlocked(
+                "Ricerca online non disponibile in modalità offline".into(),
+            ));
+        }
+        let cli = self.require_client()?;
+        let bridge = BridgeClient::from_subsonic(&cli);
+        self.tokio_rt.block_on(bridge.search(&query, limit))
+    }
+
+    pub fn enqueue_online_download(
+        &self,
+        track: OnlineTrack,
+    ) -> Result<BridgeDownloadJob, NaviError> {
+        if !self.is_effectively_online() {
+            return Err(NaviError::OfflineBlocked(
+                "Download online non disponibile in modalità offline".into(),
+            ));
+        }
+        let cli = self.require_client()?;
+        let bridge = BridgeClient::from_subsonic(&cli);
+        self.tokio_rt.block_on(bridge.enqueue_download(&track))
+    }
+
+    pub fn get_online_download_status(
+        &self,
+        job_id: String,
+    ) -> Result<BridgeDownloadJob, NaviError> {
+        if !self.is_effectively_online() {
+            return Err(NaviError::OfflineBlocked(
+                "Controllo stato non disponibile in modalità offline".into(),
+            ));
+        }
+        let cli = self.require_client()?;
+        let bridge = BridgeClient::from_subsonic(&cli);
+        self.tokio_rt.block_on(bridge.get_job_status(&job_id))
+    }
+
+    pub fn get_song_by_id(&self, song_id: String) -> Result<Track, NaviError> {
+        let cli = self.require_client()?;
+        let track = self.tokio_rt.block_on(cli.get_song(&song_id))?;
+        let _ = self.db.upsert_tracks(std::slice::from_ref(&track));
+        Ok(track)
+    }
 }
 
 /// Rust-only direct accessors for `app-windows` (zero FFI wrapper overhead).
@@ -613,6 +662,31 @@ impl NaviCoreRuntime {
 
     pub fn tokio_handle(&self) -> &tokio::runtime::Handle {
         self.tokio_rt.handle()
+    }
+
+    pub fn fetch_external_image_bytes(&self, image_url: &str) -> NaviResult<Vec<u8>> {
+        let trimmed = image_url.trim();
+        if trimmed.is_empty() {
+            return Err(NaviError::InvalidUrl("Empty image URL".into()));
+        }
+        let cli = self.require_client()?;
+        let http = cli.api_http_client().clone();
+        let url_owned = trimmed.to_string();
+        self.tokio_rt.block_on(async move {
+            let resp = http
+                .get(&url_owned)
+                .send()
+                .await
+                .map_err(NaviError::from_reqwest)?;
+            if !resp.status().is_success() {
+                return Err(NaviError::Network(format!(
+                    "External cover HTTP {}",
+                    resp.status()
+                )));
+            }
+            let bytes = resp.bytes().await.map_err(NaviError::from_reqwest)?;
+            Ok(bytes.to_vec())
+        })
     }
 
     fn require_client(&self) -> NaviResult<SubsonicClient> {

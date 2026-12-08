@@ -77,6 +77,18 @@ impl SubsonicClient {
         self.accept_invalid_certs
     }
 
+    pub fn base_url(&self) -> &Url {
+        &self.base_url
+    }
+
+    pub fn auth_query_pairs(&self) -> Vec<(String, String)> {
+        self.creds.auth_query_pairs()
+    }
+
+    pub fn api_http_client(&self) -> &reqwest::Client {
+        &self.api_http
+    }
+
     pub fn stream_http_client(&self) -> &reqwest::Client {
         &self.stream_http
     }

@@ -1,0 +1,29 @@
+services:
+  musicflow-bridge:
+    image: spotdl-web-downloader-spotdl-web
+    container_name: musicflow-bridge
+    user: "1000:1000"
+    working_dir: /bridge
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8765"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      HOME: /work/home
+      MUSIC_DIR: /music
+      STAGING_DIR: /work/staging
+      NAVIDROME_URL: http://navidrome:4533
+      NAVIDROME_SCAN_USER: ${NAVIDROME_SCAN_USER}
+      NAVIDROME_SCAN_PASSWORD: ${NAVIDROME_SCAN_PASSWORD}
+      AUDIO_FORMAT: mp3
+      AUDIO_BITRATE: 320k
+    volumes:
+      - "${BRIDGE_APP_DIR:-./app}:/bridge:ro"
+      - "${BRIDGE_WORK_DIR:-./work}:/work"
+      - "${NAVIDROME_MUSIC_DIR:-./music}:/music"
+    networks:
+      - navidrome_default
+
+networks:
+  navidrome_default:
+    external: true

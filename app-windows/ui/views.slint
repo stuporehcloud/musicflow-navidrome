@@ -1,5 +1,5 @@
 import { ListView, ScrollView } from "std-widgets.slint";
-import { Theme, UiTrack, UiAlbum, UiArtist, UiPlaylist, UiGenre, UiDownload, UiWishlist, UiEqPreset } from "theme.slint";
+import { Theme, UiTrack, UiAlbum, UiArtist, UiPlaylist, UiGenre, UiDownload, UiWishlist, UiEqPreset, UiOnlineTrack } from "theme.slint";
 import { MatIcon, GlassPanel, PrimaryPillButton, SecondaryGlassButton, IconCircleButton, FilterChip, QualityBadge, CyberSwitch, CyberInput, HorizontalBarSlider, VerticalEqSlider, TrackTableRow, AlbumMediaCard } from "widgets.slint";
 
 /// Centered Standalone Login View (no sidebar, styled after `mobile_impostazioni` card)
@@ -464,6 +464,10 @@ export component SearchView inherits VerticalLayout {
     in property <[UiGenre]> genres: [];
     in property <[UiAlbum]> result-albums: [];
     in property <[UiTrack]> result-tracks: [];
+    in property <[UiOnlineTrack]> online-tracks: [];
+    in property <bool> online-searching: false;
+    in property <string> online-error: "";
+    in property <bool> has-searched: false;
     in property <string> current-track-id: "";
     in property <bool> is-playing: false;
 
@@ -477,6 +481,8 @@ export component SearchView inherits VerticalLayout {
     callback star-track(string, bool);
     callback download-track(int);
     callback queue-track(int);
+    callback add-online-track(int);
+    callback play-online-track(int);
 
     spacing: 18px;
     padding: 6px;
@@ -582,7 +588,7 @@ export component SearchView inherits VerticalLayout {
     }
 
     // Empty Query -> Browse by Genre Bento Cards
-    if root.result-tracks.length == 0 && root.result-albums.length == 0 : ScrollView {
+    if !root.has-searched && root.result-tracks.length == 0 && root.result-albums.length == 0 && root.online-tracks.length == 0 : ScrollView {
         vertical-stretch: 1;
         VerticalLayout {
             spacing: 14px;
@@ -647,34 +653,262 @@ export component SearchView inherits VerticalLayout {
         }
     }
 
-    // Active Search Results
-    if root.result-albums.length > 0 : Flickable {
-        height: 240px;
-        content-width: root.result-albums.length * 190px;
-        HorizontalLayout {
-            spacing: 14px;
-            for alb in root.result-albums : AlbumMediaCard {
-                album: alb;
-                open-album => { root.open-album(alb.id); }
-                play-album => { root.play-album(alb.id); }
-            }
-        }
-    }
-
-    if root.result-tracks.length > 0 : GlassPanel {
+    // Active Search Results (Local Navidrome + Online Results)
+    if root.has-searched || root.result-tracks.length > 0 || root.result-albums.length > 0 || root.online-tracks.length > 0 : ScrollView {
         vertical-stretch: 1;
         VerticalLayout {
-            padding: 10px;
-            ListView {
-                for tr[idx] in root.result-tracks : TrackTableRow {
-                    row-index: idx + 1;
-                    track: tr;
-                    is-current: tr.id == root.current-track-id;
-                    is-playing: root.is-playing;
-                    play-clicked => { root.play-result-track(idx); }
-                    toggle-star => { root.star-track(tr.id, !tr.starred); }
-                    download-clicked => { root.download-track(idx); }
-                    add-to-queue => { root.queue-track(idx); }
+            spacing: 16px;
+            alignment: start;
+
+            if root.result-albums.length > 0 : VerticalLayout {
+                spacing: 10px;
+                Text {
+                    text: Theme.italian ? "Album nella libreria" : "Library Albums";
+                    font-family: Theme.font-display;
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: Theme.on-surface;
+                }
+                Flickable {
+                    height: 240px;
+                    content-width: root.result-albums.length * 190px;
+                    HorizontalLayout {
+                        spacing: 14px;
+                        for alb in root.result-albums : AlbumMediaCard {
+                            album: alb;
+                            open-album => { root.open-album(alb.id); }
+                            play-album => { root.play-album(alb.id); }
+                        }
+                    }
+                }
+            }
+
+            if root.result-tracks.length > 0 : VerticalLayout {
+                spacing: 10px;
+                Text {
+                    text: Theme.italian ? "Brani su Navidrome" : "Navidrome Tracks";
+                    font-family: Theme.font-display;
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: Theme.on-surface;
+                }
+                GlassPanel {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 2px;
+                        for tr[idx] in root.result-tracks : TrackTableRow {
+                            row-index: idx + 1;
+                            track: tr;
+                            is-current: tr.id == root.current-track-id;
+                            is-playing: root.is-playing;
+                            play-clicked => { root.play-result-track(idx); }
+                            toggle-star => { root.star-track(tr.id, !tr.starred); }
+                            download-clicked => { root.download-track(idx); }
+                            add-to-queue => { root.queue-track(idx); }
+                        }
+                    }
+                }
+            }
+
+            if root.has-searched && root.result-tracks.length == 0 && root.result-albums.length == 0 : Text {
+                text: Theme.italian
+                    ? "Nessun risultato nella tua libreria Navidrome per questa ricerca."
+                    : "No matching tracks in your Navidrome library.";
+                font-family: Theme.font-body;
+                font-size: 13px;
+                color: Theme.on-surface-variant;
+            }
+
+            // Dedicated "Risultati online" section
+            if root.online-searching || root.online-tracks.length > 0 || root.online-error != "" : VerticalLayout {
+                spacing: 10px;
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: start;
+                    Text {
+                        text: Theme.italian ? "Risultati online" : "Online Results";
+                        font-family: Theme.font-display;
+                        font-size: 17px;
+                        font-weight: 700;
+                        color: Theme.on-surface;
+                        vertical-alignment: center;
+                    }
+                    QualityBadge {
+                        text-label: Theme.italian ? "CATALOGO ESTERNO" : "ONLINE";
+                    }
+                    if root.online-searching : Text {
+                        text: Theme.italian ? "Ricerca in corso..." : "Searching online...";
+                        font-family: Theme.font-body;
+                        font-size: 12px;
+                        color: Theme.tertiary;
+                        vertical-alignment: center;
+                    }
+                }
+
+                if root.online-error != "" : Rectangle {
+                    min-height: 36px;
+                    border-radius: 10px;
+                    background: #93000a33;
+                    border-width: 1px;
+                    border-color: #ffb4ab44;
+                    HorizontalLayout {
+                        padding-left: 14px;
+                        padding-right: 14px;
+                        padding-top: 8px;
+                        padding-bottom: 8px;
+                        Text {
+                            text: root.online-error;
+                            font-family: Theme.font-body;
+                            font-size: 12px;
+                            color: Theme.error;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+
+                if root.online-tracks.length > 0 : GlassPanel {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 6px;
+                        for ot[idx] in root.online-tracks : Rectangle {
+                            min-height: ot.error-text != "" ? 76px : 60px;
+                            border-radius: 12px;
+                            background: online-touch.has-hover ? Theme.glass-hover-bg : #1b1b1f77;
+                            border-width: 1px;
+                            border-color: ot.status-code == 4 ? #00dfc155 : Theme.glass-stroke;
+
+                            online-touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    if (ot.status-code == 4) {
+                                        root.play-online-track(idx);
+                                    } else if (ot.status-code == 0 || ot.status-code == 5) {
+                                        root.add-online-track(idx);
+                                    }
+                                }
+                            }
+
+                            VerticalLayout {
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                padding-top: 8px;
+                                padding-bottom: 8px;
+                                spacing: 4px;
+
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    alignment: stretch;
+
+                                    Rectangle {
+                                        y: (parent.height - 42px) / 2;
+                                        width: 42px;
+                                        height: 42px;
+                                        border-radius: 8px;
+                                        background: Theme.surface-highest;
+                                        clip: true;
+
+                                        if ot.has-cover : Image {
+                                            width: 42px;
+                                            height: 42px;
+                                            image-fit: cover;
+                                            source: ot.cover-image;
+                                        }
+                                        if !ot.has-cover : MatIcon {
+                                            icon: "cloud_download";
+                                            icon-size: 20px;
+                                            icon-color: Theme.primary;
+                                        }
+                                    }
+
+                                    VerticalLayout {
+                                        horizontal-stretch: 2;
+                                        alignment: center;
+                                        spacing: 2px;
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            alignment: start;
+                                            Text {
+                                                text: ot.title;
+                                                font-family: Theme.font-display;
+                                                font-size: 14px;
+                                                font-weight: 600;
+                                                color: Theme.on-surface;
+                                                overflow: elide;
+                                            }
+                                            QualityBadge {
+                                                text-label: ot.status-code == 4
+                                                    ? (Theme.italian ? "IN LIBRERIA" : "IN LIBRARY")
+                                                    : "ONLINE";
+                                            }
+                                        }
+                                        Text {
+                                            text: ot.artist;
+                                            font-family: Theme.font-body;
+                                            font-size: 12px;
+                                            color: Theme.on-surface-variant;
+                                            overflow: elide;
+                                        }
+                                    }
+
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: ot.album;
+                                        font-family: Theme.font-body;
+                                        font-size: 12px;
+                                        color: Theme.outline;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+
+                                    Text {
+                                        width: 46px;
+                                        text: ot.duration-str;
+                                        font-family: Theme.font-body;
+                                        font-size: 11.5px;
+                                        font-weight: 600;
+                                        color: Theme.on-surface-variant;
+                                        horizontal-alignment: right;
+                                        vertical-alignment: center;
+                                    }
+
+                                    if ot.status-code == 0 || ot.status-code == 5 : PrimaryPillButton {
+                                        y: (parent.height - 34px) / 2;
+                                        height: 34px;
+                                        label: ot.status-code == 5
+                                            ? (Theme.italian ? "Riprova" : "Retry")
+                                            : (Theme.italian ? "Aggiungi" : "Add");
+                                        leading-icon: ot.status-code == 5 ? "refresh" : "add";
+                                        clicked => { root.add-online-track(idx); }
+                                    }
+
+                                    if ot.status-code == 1 || ot.status-code == 2 || ot.status-code == 3 : SecondaryGlassButton {
+                                        y: (parent.height - 34px) / 2;
+                                        height: 34px;
+                                        label: ot.status-text;
+                                        leading-icon: ot.status-code == 3 ? "sync" : "downloading";
+                                        accent-color: Theme.tertiary;
+                                        clicked => {}
+                                    }
+
+                                    if ot.status-code == 4 : PrimaryPillButton {
+                                        y: (parent.height - 34px) / 2;
+                                        height: 34px;
+                                        label: "Play";
+                                        leading-icon: "play_arrow";
+                                        clicked => { root.play-online-track(idx); }
+                                    }
+                                }
+
+                                if ot.error-text != "" : Text {
+                                    text: ot.error-text;
+                                    font-family: Theme.font-body;
+                                    font-size: 11px;
+                                    color: Theme.error;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

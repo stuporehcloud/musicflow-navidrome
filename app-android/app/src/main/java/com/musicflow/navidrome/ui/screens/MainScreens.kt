@@ -627,12 +627,17 @@ fun MobileSearchScreen(state: MobileUiState, vm: MusicFlowViewModel) {
                 }
             }
         } else {
-            // Search Results
+            // Search Results (Local Navidrome + Online Results)
             if (state.searchAlbums.isNotEmpty()) {
                 item {
-                    SectionHeader("Album")
+                    SectionHeader(if (itLang) "Album nella libreria" else "Library Albums")
                     Spacer(Modifier.height(8.dp))
                     AlbumTwoColumnRow(state.searchAlbums.take(4), vm)
+                }
+            }
+            if (state.searchTracks.isNotEmpty()) {
+                item {
+                    SectionHeader(if (itLang) "Brani su Navidrome" else "Navidrome Tracks")
                 }
             }
             itemsIndexed(state.searchTracks) { idx, tr ->
@@ -644,6 +649,61 @@ fun MobileSearchScreen(state: MobileUiState, vm: MusicFlowViewModel) {
                     isCurrent = state.queue.getOrNull(state.currentIndex)?.id == tr.id,
                     onClick = { vm.playTracksQueue(state.searchTracks, idx, false) },
                     onDownload = { vm.downloadTracks(listOf(tr)) }
+                )
+            }
+            if (state.searchAlbums.isEmpty() && state.searchTracks.isEmpty()) {
+                item {
+                    Text(
+                        if (itLang) "Nessun brano trovato nella tua libreria Navidrome."
+                        else "No matching tracks in your Navidrome library.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Dedicated "Risultati online" section
+            if (state.onlineSearching || state.onlineSearchTracks.isNotEmpty() || state.onlineSearchError != null) {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SectionHeader(if (itLang) "Risultati online" else "Online Results")
+                        AudioQualityBadge(if (itLang) "ONLINE" else "ONLINE")
+                        if (state.onlineSearching) {
+                            Spacer(Modifier.weight(1f))
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = c.tertiary
+                            )
+                        }
+                    }
+                }
+            }
+            state.onlineSearchError?.let { errMsg ->
+                item {
+                    GlassSurfaceCard(cornerRadius = 12.dp, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = errMsg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.error,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+            }
+            items(state.onlineSearchTracks, key = { "online_${it.id}" }) { ot ->
+                MobileOnlineTrackRow(
+                    track = ot,
+                    itLang = itLang,
+                    errorText = state.onlineTrackErrors[ot.id],
+                    onAdd = { vm.enqueueOnlineTrack(ot) },
+                    onPlay = { vm.playOnlineTrack(ot) }
                 )
             }
         }
@@ -1465,6 +1525,182 @@ fun MobileTrackRow(
                     contentDescription = "Download",
                     tint = if (isOffline) c.tertiary else c.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun MobileOnlineTrackRow(
+    track: OnlineTrack,
+    itLang: Boolean,
+    errorText: String?,
+    onAdd: () -> Unit,
+    onPlay: () -> Unit
+) {
+    val c = LocalCyberColors.current
+    val isReady = track.alreadyInLibrary || track.jobStatus == BridgeJobStatus.COMPLETED
+    val isBusy = track.jobStatus == BridgeJobStatus.QUEUED ||
+        track.jobStatus == BridgeJobStatus.DOWNLOADING ||
+        track.jobStatus == BridgeJobStatus.SCANNING
+    val isError = track.jobStatus == BridgeJobStatus.ERROR
+    val mins = track.durationSecs.toInt() / 60
+    val secs = track.durationSecs.toInt() % 60
+    val durText = if (track.durationSecs > 0u) "%d:%02d".format(mins, secs) else ""
+
+    GlassSurfaceCard(
+        cornerRadius = 12.dp,
+        modifier = Modifier.fillMaxWidth(),
+        onClick = {
+            if (isReady) onPlay() else if (!isBusy) onAdd()
+        }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                CoverThumbnail(track.coverUrl.ifBlank { null }, 48.dp, 8.dp)
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            track.title,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = c.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        AudioQualityBadge(
+                            if (isReady) (if (itLang) "IN LIBRERIA" else "IN LIBRARY") else "ONLINE"
+                        )
+                    }
+                    val subtitle = buildString {
+                        append(track.artist)
+                        if (track.album.isNotBlank()) {
+                            if (isNotEmpty()) append(" • ")
+                            append(track.album)
+                        }
+                        if (durText.isNotBlank()) {
+                            if (isNotEmpty()) append(" • ")
+                            append(durText)
+                        }
+                    }
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                when {
+                    isReady -> {
+                        Box(
+                            modifier = Modifier
+                                .height(34.dp)
+                                .clip(CircleShape)
+                                .background(c.primaryGradient)
+                                .clickable { onPlay() }
+                                .padding(horizontal = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.PlayArrow,
+                                    contentDescription = "Play",
+                                    tint = c.onPrimaryContainer,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    "Play",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = c.onPrimaryContainer
+                                )
+                            }
+                        }
+                    }
+                    isBusy -> {
+                        val label = when (track.jobStatus) {
+                            BridgeJobStatus.QUEUED -> if (itLang) "In coda" else "Queued"
+                            BridgeJobStatus.DOWNLOADING -> if (itLang) "Download..." else "Downloading..."
+                            BridgeJobStatus.SCANNING -> if (itLang) "Scansione..." else "Scanning..."
+                            else -> "..."
+                        }
+                        Row(
+                            modifier = Modifier
+                                .height(34.dp)
+                                .clip(CircleShape)
+                                .background(c.surfaceHigh)
+                                .border(1.dp, c.tertiary.copy(alpha = 0.45f), CircleShape)
+                                .padding(horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(12.dp),
+                                strokeWidth = 1.8.dp,
+                                color = c.tertiary
+                            )
+                            Text(
+                                label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = c.tertiary
+                            )
+                        }
+                    }
+                    else -> {
+                        Box(
+                            modifier = Modifier
+                                .height(34.dp)
+                                .clip(CircleShape)
+                                .background(if (isError) Brush.linearGradient(listOf(c.errorContainer, c.errorContainer)) else c.primaryGradient)
+                                .clickable { onAdd() }
+                                .padding(horizontal = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    if (isError) Icons.Default.Refresh else Icons.Default.Add,
+                                    contentDescription = null,
+                                    tint = if (isError) c.error else c.onPrimaryContainer,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    if (isError) (if (itLang) "Riprova" else "Retry")
+                                    else (if (itLang) "Aggiungi" else "Add"),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (isError) c.error else c.onPrimaryContainer
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!errorText.isNullOrBlank()) {
+                Text(
+                    text = errorText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.error,
+                    modifier = Modifier.padding(start = 4.dp)
                 )
             }
         }
